@@ -15,6 +15,7 @@
   --past: light-dark(#B4560E, #F7A928);
   --fut: light-dark(#C77A33, #B9661C);
   --line: light-dark(#120D09, #FFD68A);
+  --rim: light-dark(transparent, #0D0A08);
   --ghost: light-dark(#120D09, #F8EEDB);
   --accent: light-dark(#9B4A0C, #F7A928);
   --on-accent: light-dark(#F7EEDC, #0D0A08);

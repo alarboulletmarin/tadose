@@ -18,12 +18,13 @@ export type DitherOpts = {
   seed?: (col: number, row: number) => number;
 };
 
+const TOP_CELLS = 2;
 const DUST_SEED = 3;
-const DUST_ROWS = 5;
+const DUST_ROWS = 3;
 
 /** Probabilité d'un grain à la distance k (≥ 1) du sommet. */
 export const dustChance = (k: number, density: number): number =>
-  0.13 * Math.exp(-(k - 1) / 1.2) * (density < 1 ? 0.6 : 1);
+  0.065 * Math.exp(-(k - 1) / 1.2) * (density < 1 ? 0.6 : 1);
 
 export function yMax(peakMg: number): number {
   return Math.max(200, Math.ceil((peakMg + 150) / 100) * 100);
@@ -47,7 +48,8 @@ export function ditherPath(values: readonly number[], opts: DitherOpts): string 
     const first = base ? Math.max(0, Math.floor((base[i]! / opts.yMax) * rows) + 1) : 0;
     const top = Math.floor(h);
     for (let r = first; r < Math.min(top, rows); r++)
-      if ((flat ? density : cellIntensity(r, h, density)) > nz(i, r, seed?.(i, r))) d += pixel(i, rows - 1 - r);
+      // sommet plein : les 2 cellules sous le trait sont toujours allumées (hors aperçu et carrés)
+      if ((!flat && r >= top - TOP_CELLS) || (flat ? density : cellIntensity(r, h, density)) > nz(i, r, seed?.(i, r))) d += pixel(i, rows - 1 - r);
     // les grains restent au-dessus de la ligne du sommet : le trait `--line` n'est jamais touché
     if (dust && h > 0.3)
       for (let k = 1; k <= DUST_ROWS && top + k < rows; k++)
@@ -64,7 +66,7 @@ export function nowColumn(nowCol: number, cols: number, rows: number): string {
   return d;
 }
 
-/** Trait du haut. `step` 2 : pointillé (colonnes paires). */
+/** Trait du haut. `step` 2 : pointillé (colonnes paires). `below` 1 : la cellule du dessous (liseré). */
 export function topLinePath(
   values: readonly number[],
   rows: number,
@@ -72,12 +74,13 @@ export function topLinePath(
   fromCol = 0,
   toCol = values.length,
   step = 1,
+  below = 0,
 ): string {
   let d = '';
   for (let i = Math.max(0, fromCol); i < Math.min(values.length, toCol); i++) {
     const h = (values[i]! / max) * rows;
     // sous 0,3 cellule la courbe est au repos : pas de trait
-    if (h > 0.3 && i % step === 0) d += pixel(i, rows - 1 - Math.min(Math.floor(h), rows - 1));
+    if (h > 0.3 && i % step === 0) d += pixel(i, rows - 1 - Math.min(Math.floor(h), rows - 1) + below);
   }
   return d;
 }
