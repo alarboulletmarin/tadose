@@ -10,7 +10,7 @@ Spécification fonctionnelle de la v1.0. Elle se lit avec **DESIGN.md** (l'appar
 
 - Gratuit. Pas de compte, de tracking, de pub, de backend ni d'IA.
 - 100 % front, **offline-first**, PWA installable.
-- Les données restent sur l'appareil. Export et import en JSON.
+- Les données restent sur l'appareil. Export et import en JSON. L'image « Partager ma journée » est faite sur l'appareil et ne part que par le choix de la personne.
 - FR et EN. Thème Auto, Clair ou Sombre.
 - Soutien facultatif via Ko-fi (`https://ko-fi.com/andrealarboulletmarin`), jamais en interruption.
 - **Hors périmètre v1** : notifications, gamification (séries, badges de réussite), objectifs, synchronisation, intégration santé, widgets, boissons personnalisées.
@@ -109,6 +109,7 @@ Sur desktop, s'ajoutent le panneau d'ajout permanent et un footer.
 | Changer de jour | Chevrons de l'en-tête | Jour passé consultable et modifiable. On ne peut pas avancer au-delà d'aujourd'hui. |
 | Comprendre | Pastille de tendance, ou `Comprendre` sur desktop | Feuille contextuelle (§7) |
 | Suivi | Icône à barres de l'en-tête, ou Journal, puis « Suivi de la semaine et du mois » | Feuille Suivi (§7 bis) |
+| Partager ma journée | Journal, puis « Partager ma journée » | Une image carrée (PNG 1080 × 1080) du jour affiché est faite **sur l'appareil**, sans requête réseau : wordmark, total bu, nombre de prises et heure de la dernière, reste estimé au coucher et sa zone, repère EFSA au-delà de 400 mg, courbe tramée (maintenant et projection aujourd'hui seulement), `tadose.app`. Elle part par la feuille de partage du système ; sans partage de fichiers (desktop), elle se télécharge (`tadose-AAAA-MM-JJ.png`). Annuler la feuille ne fait rien : ni erreur ni toast. Un jour vide se partage aussi. |
 
 **Clavier** (desktop et tablette avec clavier) :
 
@@ -228,7 +229,7 @@ Pile façon Sonner (DESIGN §5.4) : 3 toasts visibles au plus, dépliables, chac
 |---|---|---|---|
 | Ajout | `Espresso ajouté` ou `Espresso ajouté à 17h30`. La même boisson ajoutée encore pendant que son toast est devant : `Espresso ajouté · ×3`, minuteur relancé. | Annuler (retire toutes les prises du toast) | 5 s |
 | Suppression | `Espresso supprimé`, `3 prises supprimées` | Annuler | 6 s |
-| Import | `12 prises importées` | Annuler, ce qui restaure l'état précédent en entier | 8 s |
+| Import | `12 prises ajoutées`, ou `3 ajoutées · 9 déjà là` quand le fichier contient des prises déjà présentes (forme courte : le toast tient sur une ligne) | Annuler, ce qui retire les prises ajoutées par cet import, et seulement elles : ce qui a été fait depuis reste | 8 s |
 | Import invalide | `Fichier non reconnu` | OK. Rien n'est modifié. | 8 s |
 | Nouvelle version | **tadose 1.1** est prête | `Recharger` (pastille), `Nouveautés` (lien), `×` (plus tard) | Jusqu'à l'action |
 
@@ -242,7 +243,9 @@ Pile façon Sonner (DESIGN §5.4) : 3 toasts visibles au plus, dépliables, chac
 
 - `Importer un fichier`, avec un vrai `<input type="file" accept="application/json,.json">`.
 - Validation : `app === 'dose'`, `format === 1`, chaque prise avec `mg` et `takenAt` finis. On borne `mg` entre 0 et 1 000 et le nom à 40 caractères. Un réglage inconnu est ignoré, et l'actuel est conservé.
-- v1 : **remplace** les données, avec Annuler dans le toast. La fusion avec dédoublonnage par `id` est prévue pour la v1.1.
+- **Fusion** : les prises du fichier s'ajoutent à celles de l'appareil. Les réglages de l'appareil restent en place, ceux du fichier sont ignorés. Annuler dans le toast retire les prises que cet import a ajoutées, comme le toast d'un ajout retire sa prise : une prise ajoutée ou un autre import fait depuis restent.
+- Une prise du fichier est **déjà là**, donc ignorée, si son `id` existe sur l'appareil (même si son contenu diffère : l'appareil gagne), ou si une prise de l'appareil a la même heure (`takenAt`), la même boisson, le même nom et la même dose. Cette seconde règle reconnaît les prises sans `id`, qui reçoivent un `id` neuf à chaque lecture. Chaque prise de l'appareil n'excuse qu'une prise du fichier : deux espressos identiques dans le fichier contre un seul sur l'appareil, le second est ajouté.
+- Pas d'option « Remplacer » : pour repartir du fichier seul, on supprime d'abord tout depuis le Journal (Sélectionner, puis Tout sélectionner).
 
 ### 9.4 Mise à jour
 

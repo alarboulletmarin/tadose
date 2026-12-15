@@ -33,7 +33,6 @@ type Ctx = {
   addIntake: (intake: Omit<Intake, 'id'>) => Intake;
   updateIntake: (id: string, patch: Partial<Omit<Intake, 'id'>>) => void;
   removeIntakes: (ids: string[]) => Intake[];
-  replaceAll: (settings: Settings, intakes: Intake[]) => { settings: Settings; intakes: Intake[] };
   setIntakes: (intakes: Intake[]) => void;
   updateSettings: (patch: Partial<Settings>) => void;
   openSheet: (id: SheetId, arg?: SheetArg) => void;
@@ -163,14 +162,6 @@ export function DoseProvider({ children }: { children: ReactNode }) {
         const gone = intakesRef.current.filter((i) => ids.includes(i.id));
         commitIntakes(intakesRef.current.filter((i) => !ids.includes(i.id)));
         return gone;
-      },
-      replaceAll: (nextSettings, nextIntakes) => {
-        const previous = { settings: settingsRef.current, intakes: intakesRef.current };
-        commitSettings(nextSettings);
-        commitIntakes(nextIntakes);
-        applyTheme(nextSettings.theme);
-        void setLanguage(nextSettings.lang);
-        return previous;
       },
       setIntakes: commitIntakes,
       updateSettings: (patch) => {

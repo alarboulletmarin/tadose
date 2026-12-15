@@ -35,3 +35,5 @@ export const Rest = ({ size = 14 }: P) => svg(size, 14, <g strokeWidth="1.6"><pa
 export const Check = ({ size = 14 }: P) => svg(size, 14, <path d="m2.6 7.4 3 3 5.8-6.6" strokeWidth="1.6" />);
 export const CursorDown = ({ size = 14 }: P) => svg(size, 14, <path d="M3.4 4.6 7 8.6l3.6-4" strokeWidth="1.6" />);
 export const ArrowRight = ({ size = 14 }: P) => svg(size, 14, <path d="M2.4 7h9M8.2 3.6 11.6 7l-3.4 3.4" strokeWidth="1.6" />);
+export const Share = ({ size = 18 }: P) =>
+  svg(size, 18, <g strokeWidth="1.6"><path d="M9 11.5V2.5M5.6 5.6 9 2.2l3.4 3.4" /><path d="M6 8H4.5v7.5h9V8H12" /></g>);

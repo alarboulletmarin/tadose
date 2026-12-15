@@ -4,6 +4,16 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-15
+
+### Added
+
+- You can share your day as an image from the Journal: your curve, your total and what is estimated at bedtime, made on your phone without sending anything.
+
+### Changed
+
+- Importing a file now adds its intakes to yours without overwriting anything: the ones you already have are not doubled, and your settings stay the same.
+
 ## [0.1.3] - 2026-12-15
 
 ### Fixed
