@@ -12,6 +12,10 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ## [Unreleased]
 
+### Corrigé
+
+- Au doigt, tu peux glisser une boisson de la feuille Ajouter une dose jusqu'à la courbe, dans toutes les directions.
+
 ## [0.1.1] - 2026-12-10
 
 ### Amélioré

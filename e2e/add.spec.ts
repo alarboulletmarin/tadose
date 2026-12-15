@@ -280,3 +280,106 @@ for (const width of [320, 360, 375] as const) test.describe(`anglais, ${width} p
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/en-add-${width}.png` });
   });
 });
+
+test.describe('au doigt', () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  type Point = { x: number; y: number };
+
+  /** Geste tactile par CDP : le navigateur applique touch-action et peut reprendre le geste (pointercancel). */
+  async function touchDrag(page: Page, from: ReturnType<Page['locator']>, path: Point[]) {
+    const cdp = await page.context().newCDPSession(page);
+    const b = (await from.boundingBox())!;
+    let p = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p] });
+    for (const q of path) {
+      for (let i = 1; i <= 8; i++) {
+        const touch = { x: p.x + ((q.x - p.x) * i) / 8, y: p.y + ((q.y - p.y) * i) / 8 };
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [touch] });
+      }
+      p = q;
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.detach();
+  }
+
+  /** Détours avant d'aller sur la courbe, depuis le centre de la source. */
+  const detours: Record<string, (s: Point) => Point[]> = {
+    'vers le haut': () => [],
+    'en diagonale': (s) => [{ x: s.x + 60, y: s.y - 60 }],
+    'sur le côté': (s) => [{ x: s.x - 100, y: s.y }],
+    'vers le bas': (s) => [{ x: s.x, y: s.y + 24 }],
+  };
+
+  async function openSheet(page: Page) {
+    await page.getByRole('button', { name: /^Ajouter une autre dose/ }).click();
+    await page.clock.runFor(1000);
+    await page.waitForTimeout(500); // transition CSS de la feuille
+    return page.getByRole('dialog');
+  }
+
+  async function center(l: ReturnType<Page['locator']>) {
+    const b = (await l.boundingBox())!;
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  }
+
+  test('depuis la feuille Ajouter, dans les quatre directions', async ({ page }) => {
+    await open(page);
+    let hour = 8;
+    for (const [name, detour] of Object.entries(detours)) {
+      const dialog = await openSheet(page);
+      const drink = dialog.getByRole('button', { name: /^Double/ });
+      hour += 2;
+      await touchDrag(page, drink, [...detour(await center(drink)), await chartPoint(page, hour)]);
+      await expect(dialog, name).toBeHidden();
+      await expect(toast(page), name).toHaveText(`Double espresso ajouté à ${hour}h00`);
+    }
+  });
+
+  test('depuis le dock, dans les quatre directions', async ({ page }) => {
+    await open(page);
+    let hour = 8;
+    for (const [name, detour] of Object.entries(detours)) {
+      hour += 2;
+      await touchDrag(page, shortcut(page), [...detour(await center(shortcut(page))), await chartPoint(page, hour)]);
+      await expect(toast(page), name).toHaveText(`Espresso ajouté à ${hour}h00`);
+    }
+  });
+
+  test('feuille : lâcher sur la feuille n’ajoute rien, un toucher coche', async ({ page }) => {
+    await open(page);
+    const dialog = await openSheet(page);
+    const drink = dialog.getByRole('button', { name: /^Double/ });
+    const s = await center(drink);
+    await touchDrag(page, drink, [{ x: s.x, y: s.y + 60 }]);
+    await expect(dialog).toBeVisible();
+    await expect(drink).toHaveAttribute('aria-pressed', 'false'); // le clic qui suit le glisser ne coche pas
+    await page.waitForTimeout(400); // sinon Chromium prend le toucher pour un double-toucher et n'envoie pas de clic
+    await page.touchscreen.tap(s.x, s.y);
+    await expect(drink).toHaveAttribute('aria-pressed', 'true');
+    await expect(rows(page)).toHaveCount(0);
+  });
+});
+
+test.describe('au doigt, 320 px', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 320, height: 568 } });
+
+  test('la rangée de boissons défile sur le côté sans rien emporter ni cocher', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: /^Ajouter une autre dose/ }).click();
+    await page.clock.runFor(1000);
+    await page.waitForTimeout(500);
+    const row = page.locator('.add__drinks');
+    const drink = page.getByRole('dialog').getByRole('button', { name: /^Double/ });
+    const b = (await drink.boundingBox())!;
+    const cdp = await page.context().newCDPSession(page);
+    const y = b.y + b.height / 2;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 250, y }] });
+    for (let x = 240; x >= 50; x -= 10) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    expect(await row.evaluate((r) => r.scrollLeft)).toBeGreaterThan(150);
+    await expect(page.locator('.explore__follower')).toHaveCount(0);
+    await expect(page.getByRole('dialog').locator('.add__drink[aria-pressed="true"]')).toHaveCount(0);
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+});

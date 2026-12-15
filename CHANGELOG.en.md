@@ -4,6 +4,10 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ## [Unreleased]
 
+### Fixed
+
+- With your finger, you can drag a drink from the Add a dose sheet onto the curve, in any direction.
+
 ## [0.1.1] - 2026-12-10
 
 ### Changed

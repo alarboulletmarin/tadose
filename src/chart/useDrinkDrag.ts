@@ -20,7 +20,14 @@ function timeUnder(x: number, y: number, day: Date): number | null {
 export function useDrinkDrag() {
   const dose = useDose();
   const add = useAddDrink();
-  const press = useRef<{ id: number; x: number; y: number; on: boolean } | null>(null);
+  // scroll : la rangée qui défile sous le doigt, et l'origine de ce défilement
+  const press = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    on: boolean;
+    scroll: { row: HTMLElement; x: number; left: number } | null;
+  } | null>(null);
   const dragged = useRef(false);
   const unlisten = useRef<(() => void) | null>(null);
 
@@ -40,7 +47,7 @@ export function useDrinkDrag() {
     onPointerDown: (e: PointerEvent<HTMLElement>) => {
       if (!e.isPrimary || e.button !== 0) return;
       dragged.current = false;
-      press.current = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false };
+      press.current = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, scroll: null };
       e.currentTarget.setPointerCapture(e.pointerId);
     },
     /** Vrai tant qu'on glisse. */
@@ -49,7 +56,24 @@ export function useDrinkDrag() {
       const drinkId = e.currentTarget.dataset.drink;
       if (!p || p.id !== e.pointerId || !drinkId) return false;
       if (!p.on) {
-        if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < THRESHOLD) return false;
+        // touch-action: none sur la source : le navigateur ne reprend jamais le geste, la rangée défile ici
+        if (p.scroll) {
+          const r = p.scroll.row.getBoundingClientRect();
+          if (e.clientY >= r.top && e.clientY <= r.bottom) {
+            p.scroll.row.scrollLeft = p.scroll.left - (e.clientX - p.scroll.x);
+            return false;
+          }
+          // le doigt sort de la rangée : la boisson part vers la courbe
+        } else {
+          const dx = e.clientX - p.x;
+          if (Math.hypot(dx, e.clientY - p.y) < THRESHOLD) return false;
+          const row = e.currentTarget.parentElement;
+          if (e.pointerType !== 'mouse' && row && row.scrollWidth > row.clientWidth && Math.abs(dx) > Math.abs(e.clientY - p.y)) {
+            p.scroll = { row, x: e.clientX, left: row.scrollLeft };
+            dragged.current = true; // le clic qui suit ne coche pas
+            return false;
+          }
+        }
         p.on = true;
         dragged.current = true;
         dismissAll();
