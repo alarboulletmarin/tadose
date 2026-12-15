@@ -28,7 +28,7 @@ Prototype en ligne : https://claude.ai/artifact/L2iZzcWx9Xcy4H7j4Bdiqn (page « 
 
 - **Aucun dégradé CSS**, aucune ombre, aucun flou, aucune police monospace, aucun `text-transform: uppercase`. Un `grep` en CI le vérifie.
 - **Zéro scroll** sur l'écran principal (SPEC §13). Seules les feuilles défilent.
-- Grain stochastique (`src/chart/noise.ts`) pour le graphique, le suivi, le panache du dock et le schéma de Comprendre ; Bayer 4×4 pour les pictogrammes et le logo. Le reste de l'interface est en aplats. **Jamais de trame sous du texte, pas de fond tramé.**
+- Grain stochastique (`src/chart/noise.ts`) pour le graphique, le suivi et le schéma de Comprendre ; Bayer 4×4 pour les pictogrammes et le logo. Le reste de l'interface est en aplats. **Jamais de trame sous du texte, pas de fond tramé.**
 - **Rien ne bouge au repos.** Le mouvement n'arrive qu'avec un évènement (ajout, ouverture de Comprendre, lancement) et respecte `prefers-reduced-motion`.
 - La version élargie de Mona Sans (`wdth` 125) est réservée à la valeur principale et au wordmark.
 - Jamais d'information portée par la couleur seule. Cibles de 44 px minimum. WCAG 2.2 AA.

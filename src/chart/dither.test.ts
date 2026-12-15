@@ -79,6 +79,17 @@ describe('ditherPath', () => {
   });
 });
 
+describe('sommet plein', () => {
+  it('les 2 cellules sous le trait sont toujours allumées, même à faible densité', () => {
+    const d = cells(ditherPath(Array<number>(96).fill(100), { ...base, density: 0.1 }));
+    const top = 45 - 23;
+    for (let i = 0; i < 96; i++) for (const y of [top + 1, top + 2]) expect(d.some(([x, yy]) => x === i && yy === y)).toBe(true);
+  });
+  it('pas pour le grain à seuil fixe (aperçu, carrés)', () => {
+    expect(ditherPath([100], { ...base, density: 0, flat: true })).toBe('');
+  });
+});
+
 describe('poussière', () => {
   const v = Array<number>(96).fill(100);
   const withDust = cells(ditherPath(v, { ...base, dust: true }));
@@ -86,22 +97,22 @@ describe('poussière', () => {
   const extra = withDust.filter((c) => !without.has(String(c)));
   const top = 45 - Math.floor((100 / 200) * 46); // ligne SVG du trait
 
-  it('probabilité 0,13·e^(−(k−1)/1,2), ×0,6 en projection', () => {
-    expect(dustChance(1, 1)).toBeCloseTo(0.13);
-    expect(dustChance(2, 1)).toBeCloseTo(0.13 * Math.exp(-1 / 1.2));
-    expect(dustChance(1, 0.5)).toBeCloseTo(0.078);
+  it('probabilité 0,065·e^(−(k−1)/1,2), ×0,6 en projection', () => {
+    expect(dustChance(1, 1)).toBeCloseTo(0.065);
+    expect(dustChance(2, 1)).toBeCloseTo(0.065 * Math.exp(-1 / 1.2));
+    expect(dustChance(1, 0.6)).toBeCloseTo(0.039);
   });
-  it('au-dessus du sommet seulement, 5 cellules au plus, jamais sur le trait', () => {
+  it('au-dessus du sommet seulement, 3 cellules au plus, jamais sur le trait', () => {
     expect(extra.length).toBeGreaterThan(0);
     for (const [, y] of extra) {
       expect(y).toBeLessThan(top); // strictement au-dessus de la ligne `--line`
-      expect(y).toBeGreaterThanOrEqual(top - 5);
+      expect(y).toBeGreaterThanOrEqual(top - 3);
     }
     expect(withDust.some(([, y]) => y === top)).toBe(false);
   });
   it('se raréfie en montant', () => {
     const n = (k: number) => extra.filter(([, y]) => y === top - k).length;
-    expect(n(1)).toBeGreaterThan(n(5));
+    expect(n(1)).toBeGreaterThan(n(3));
   });
   it('pas de poussière sur une colonne au repos ni contre le haut', () => {
     expect(ditherPath([0.2], { ...base, dust: true })).toBe('');
@@ -128,6 +139,7 @@ describe('topLinePath', () => {
     expect(cells(topLinePath(v, 46, 200)).map(([x]) => x)).toEqual([0, 1, 2, 3]);
     expect(cells(topLinePath(v, 46, 200, 1, 6, 2)).map(([x]) => x)).toEqual([2]);
     expect(topLinePath([100], 46, 200)).toBe(pixel(0, 22));
+    expect(topLinePath([100], 46, 200, 0, 1, 1, 1)).toBe(pixel(0, 23)); // liseré
     expect(topLinePath([9999], 46, 200)).toBe(pixel(0, 0));
   });
 });
