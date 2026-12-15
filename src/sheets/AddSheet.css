@@ -60,7 +60,7 @@
   background: var(--s2);
   color: var(--fg);
   cursor: pointer;
-  /* le glissement horizontal fait défiler la rangée, le vertical emporte la boisson */
+  /* Modifier : le navigateur fait défiler la rangée */
   touch-action: pan-x;
   user-select: none;
   -webkit-user-select: none;
@@ -71,6 +71,9 @@
   justify-content: center;
   transition: transform var(--dur-press) ease-out;
 }
+
+/* Ajouter, comme le dock : l'app garde le geste, useDrinkDrag fait défiler la rangée */
+.add__drink[data-drink] { touch-action: none; }
 
 .add__drink:active { transform: scale(var(--press-scale)); }
 .add__drink[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }

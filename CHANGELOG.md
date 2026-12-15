@@ -12,6 +12,13 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-15
+
+### Corrigé
+
+- Au doigt, tu peux glisser une boisson de la feuille Ajouter une dose jusqu'à la courbe, dans toutes les directions, et la feuille s'efface le temps du geste pour te laisser voir la courbe.
+- Sur un écran bas, comme dans Firefox sur iPhone, le graphique prend de nouveau toute la largeur de sa carte.
+
 ## [0.1.1] - 2026-12-10
 
 ### Amélioré
