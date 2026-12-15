@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './test';
+import { expect, test, type CDPSession, type Page } from './test';
 import { amountAt } from '../src/engine/model';
 
 const SHOTS = process.env.SHOTS_DIR;
@@ -304,6 +304,19 @@ test.describe('au doigt', () => {
     await cdp.detach();
   }
 
+  /**
+   * Lâche sur la courbe à l'heure pile. La cible est mesurée doigt posé, puis la bulle de l'app doit la confirmer avant
+   * le lâcher : une mesure prise avant le geste pouvait viser un graphique qui avait bougé depuis (CI, 14h15 au lieu de 14h00).
+   */
+  async function dropAt(page: Page, cdp: CDPSession, hour: number) {
+    await expect(async () => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [await chartPoint(page, hour)] });
+      await expect(page.locator('.explore__bubble--accent')).toHaveText(new RegExp(`^${hour}h00 `), { timeout: 500 });
+    }).toPass({ timeout: 5000 });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.detach();
+  }
+
   /** Détours avant d'aller sur la courbe, depuis le centre de la source. */
   const detours: Record<string, (s: Point) => Point[]> = {
     'vers le haut': () => [],
@@ -331,7 +344,7 @@ test.describe('au doigt', () => {
       const dialog = await openSheet(page);
       const drink = dialog.getByRole('button', { name: /^Double/ });
       hour += 2;
-      await touchDrag(page, drink, [...detour(await center(drink)), await chartPoint(page, hour)]);
+      await dropAt(page, (await touchDrag(page, drink, [...detour(await center(drink)), await chartPoint(page, hour)], false))!, hour);
       await expect(dialog, name).toBeHidden();
       await expect(toast(page), name).toHaveText(`Double espresso ajouté à ${hour}h00`);
     }
@@ -342,7 +355,7 @@ test.describe('au doigt', () => {
     let hour = 8;
     for (const [name, detour] of Object.entries(detours)) {
       hour += 2;
-      await touchDrag(page, shortcut(page), [...detour(await center(shortcut(page))), await chartPoint(page, hour)]);
+      await dropAt(page, (await touchDrag(page, shortcut(page), [...detour(await center(shortcut(page))), await chartPoint(page, hour)], false))!, hour);
       await expect(toast(page), name).toHaveText(`Espresso ajouté à ${hour}h00`);
     }
   });
