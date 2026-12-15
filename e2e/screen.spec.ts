@@ -97,7 +97,8 @@ test('feuille : s’ouvre, Échap la ferme, le focus revient au bouton', async (
 });
 
 const SIZES = [
-  [320, 568], [375, 553], [375, 667], [390, 844], [430, 932], [820, 1180], [1280, 800], [1440, 900],
+  // 393 × 651 : iPhone dans Firefox iOS (barres en haut et en bas)
+  [320, 568], [375, 553], [375, 667], [393, 651], [390, 844], [430, 932], [820, 1180], [1280, 800], [1440, 900],
 ] as const;
 
 for (const [w, h] of SIZES) {
@@ -110,10 +111,11 @@ for (const [w, h] of SIZES) {
       const card = document.querySelector('.chart-card')!.getBoundingClientRect();
       const recent = document.querySelector('.recent')!.getBoundingClientRect();
       const svg = document.querySelector('.dither-chart svg')!.getBoundingClientRect();
+      const plot = document.querySelector('.chart-card__plot')!.getBoundingClientRect();
       const axis = document.querySelector('.chart-card .axis, .chart-card__frame > :last-child')!.getBoundingClientRect();
       const title = document.querySelector('.header__title')!;
       const value = document.querySelector('.chart-card__mg')!.getBoundingClientRect();
-      return { svgBottom: svg.bottom, svgRight: svg.right, cardRight: card.right, axisBottom: axis.bottom, cardBottom: card.bottom, titleCut: title.scrollWidth > title.clientWidth, valueH: value.height, sh: s.scrollHeight, ch: s.clientHeight, doc: document.documentElement.scrollHeight, vh: innerHeight, dockBottom: dock.bottom, cardH: card.height, recentBottom: recent.bottom, dockTop: dock.top };
+      return { svgBottom: svg.bottom, svgRight: svg.right, svgW: svg.width, plotW: plot.width, cardRight: card.right, axisBottom: axis.bottom, cardBottom: card.bottom, titleCut: title.scrollWidth > title.clientWidth, valueH: value.height, sh: s.scrollHeight, ch: s.clientHeight, doc: document.documentElement.scrollHeight, vh: innerHeight, dockBottom: dock.bottom, cardH: card.height, recentBottom: recent.bottom, dockTop: dock.top };
     });
     expect(m.sh).toBeLessThanOrEqual(m.ch);
     expect(m.doc).toBeLessThanOrEqual(m.vh);
@@ -123,6 +125,7 @@ for (const [w, h] of SIZES) {
     expect(m.svgBottom).toBeLessThanOrEqual(m.cardBottom);
     expect(m.axisBottom).toBeLessThanOrEqual(m.cardBottom);
     expect(m.svgRight).toBeLessThanOrEqual(m.cardRight);
+    expect(m.svgW).toBeGreaterThanOrEqual(m.plotW - 1); // le graphique prend toute la largeur de la carte
     expect(m.titleCut).toBe(false);
     expect(m.valueH).toBeLessThan(100); // la valeur tient sur une ligne
     await page.clock.runFor(6000); // fin du toast et de l'animation

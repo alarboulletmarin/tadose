@@ -48,6 +48,10 @@
 
 .sheet:focus-visible { outline: none; }
 
+/* une boisson glissée vers la courbe (useDrinkDrag) : la feuille descend, la courbe se découvre */
+.sheet-host[data-open][data-away]:not([data-layout='desktop']) .sheet { transform: translateY(100%); }
+.sheet-host[data-open][data-away]:not([data-layout='desktop']) .sheet-host__scrim { opacity: 0; }
+
 .sheet-host[data-open] .sheet {
   transform: none;
   transition: transform var(--dur-sheet-open) var(--ease-sheet);
