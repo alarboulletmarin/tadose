@@ -4,6 +4,10 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ## [Unreleased]
 
+### Changed
+
+- Importing a file now adds its intakes to yours without overwriting anything: the ones you already have are not doubled, and your settings stay the same.
+
 ## [0.1.3] - 2026-12-15
 
 ### Fixed

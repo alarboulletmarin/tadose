@@ -41,6 +41,22 @@ describe('t', () => {
   });
 });
 
+describe('import toast', () => {
+  it.each([
+    ['fr', 0, 0, '0 prise ajoutée'],
+    ['fr', 1, 0, '1 prise ajoutée'],
+    ['fr', 2, 1, '2 ajoutées · 1 déjà là'],
+    ['fr', 0, 1000, '0 ajoutée · 1\u202f000 déjà là'],
+    ['en', 0, 0, '0 intakes added'],
+    ['en', 1, 0, '1 intake added'],
+    ['fr', 1, 1, '1 ajoutée · 1 déjà là'],
+    ['en', 1, 1, '1 added · 1 skipped'],
+    ['en', 1000, 2, '1,000 added · 2 skipped'],
+  ])('%s: %i added, %i skipped', (lng, added, skipped, text) => {
+    expect(i18n.getFixedT(lng)('toast.imported', { added, skipped })).toBe(text);
+  });
+});
+
 describe('language choice', () => {
   afterEach(() => vi.unstubAllGlobals());
 

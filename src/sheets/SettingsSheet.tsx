@@ -2,11 +2,11 @@ import { useState, type ChangeEvent } from 'react';
 import { Logo } from '@/brand/Logo';
 import { Pictogram } from '@/brand/Pictogram';
 import { drinkName } from '@/data/beverages';
-import i18n, { useTranslation } from '@/i18n';
+import { useTranslation } from '@/i18n';
 import { shortVersion, usePendingUpdate } from '@/lib/updateState';
 import { useDose } from '@/state/store';
 import { downloadExport } from '@/storage/download';
-import { buildExport, parseImport } from '@/storage/transfer';
+import { buildExport, mergeIntakes, parseImport } from '@/storage/transfer';
 import { ChevronSmall, ExternalArrow } from '@/ui/icons';
 import { BedtimeStepper } from './ui/BedtimeStepper';
 import { Group, Heading, Note, Row } from './ui/Group';
@@ -36,13 +36,16 @@ export function SettingsSheet() {
       toast({ text: t('toast.importError'), action: 'ok', ms: 8000 });
       return;
     }
-    const previous = dose.replaceAll(result.settings, result.intakes);
+    // les réglages de l'appareil restent en place
+    const merged = mergeIntakes(intakes, result.intakes);
+    dose.setIntakes(merged.intakes);
+    const addedIds = merged.added.map((i) => i.id);
     toast({
-      // i18n.t et non t : le fichier a pu changer la langue
-      text: i18n.t('toast.imported', { n: result.intakes.length }),
+      text: t('toast.imported', { added: addedIds.length, skipped: merged.skipped }),
       action: 'undo',
       ms: 8000,
-      undo: () => void dose.replaceAll(previous.settings, previous.intakes),
+      // retire les prises de cet import seulement : ce qui a été fait depuis reste
+      undo: () => void dose.removeIntakes(addedIds),
     });
   };
 

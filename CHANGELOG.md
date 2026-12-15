@@ -12,6 +12,10 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ## [Unreleased]
 
+### Amélioré
+
+- Importer un fichier ajoute ses prises aux tiennes sans rien écraser : celles que tu as déjà ne sont pas doublées, et tes réglages restent les mêmes.
+
 ## [0.1.3] - 2026-12-15
 
 ### Corrigé

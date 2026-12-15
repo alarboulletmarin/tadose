@@ -228,7 +228,7 @@ Pile façon Sonner (DESIGN §5.4) : 3 toasts visibles au plus, dépliables, chac
 |---|---|---|---|
 | Ajout | `Espresso ajouté` ou `Espresso ajouté à 17h30`. La même boisson ajoutée encore pendant que son toast est devant : `Espresso ajouté · ×3`, minuteur relancé. | Annuler (retire toutes les prises du toast) | 5 s |
 | Suppression | `Espresso supprimé`, `3 prises supprimées` | Annuler | 6 s |
-| Import | `12 prises importées` | Annuler, ce qui restaure l'état précédent en entier | 8 s |
+| Import | `12 prises ajoutées`, ou `3 ajoutées · 9 déjà là` quand le fichier contient des prises déjà présentes (forme courte : le toast tient sur une ligne) | Annuler, ce qui retire les prises ajoutées par cet import, et seulement elles : ce qui a été fait depuis reste | 8 s |
 | Import invalide | `Fichier non reconnu` | OK. Rien n'est modifié. | 8 s |
 | Nouvelle version | **tadose 1.1** est prête | `Recharger` (pastille), `Nouveautés` (lien), `×` (plus tard) | Jusqu'à l'action |
 
@@ -242,7 +242,9 @@ Pile façon Sonner (DESIGN §5.4) : 3 toasts visibles au plus, dépliables, chac
 
 - `Importer un fichier`, avec un vrai `<input type="file" accept="application/json,.json">`.
 - Validation : `app === 'dose'`, `format === 1`, chaque prise avec `mg` et `takenAt` finis. On borne `mg` entre 0 et 1 000 et le nom à 40 caractères. Un réglage inconnu est ignoré, et l'actuel est conservé.
-- v1 : **remplace** les données, avec Annuler dans le toast. La fusion avec dédoublonnage par `id` est prévue pour la v1.1.
+- **Fusion** : les prises du fichier s'ajoutent à celles de l'appareil. Les réglages de l'appareil restent en place, ceux du fichier sont ignorés. Annuler dans le toast retire les prises que cet import a ajoutées, comme le toast d'un ajout retire sa prise : une prise ajoutée ou un autre import fait depuis restent.
+- Une prise du fichier est **déjà là**, donc ignorée, si son `id` existe sur l'appareil (même si son contenu diffère : l'appareil gagne), ou si une prise de l'appareil a la même heure (`takenAt`), la même boisson, le même nom et la même dose. Cette seconde règle reconnaît les prises sans `id`, qui reçoivent un `id` neuf à chaque lecture. Chaque prise de l'appareil n'excuse qu'une prise du fichier : deux espressos identiques dans le fichier contre un seul sur l'appareil, le second est ajouté.
+- Pas d'option « Remplacer » : pour repartir du fichier seul, on supprime d'abord tout depuis le Journal (Sélectionner, puis Tout sélectionner).
 
 ### 9.4 Mise à jour
 

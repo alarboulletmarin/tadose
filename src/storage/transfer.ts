@@ -29,3 +29,28 @@ export function parseImport(text: string, currentSettings: Settings = DEFAULT_SE
   if (intakes.length !== file.intakes.length) return { ok: false };
   return { ok: true, settings: normalizeSettings(file.settings, currentSettings), intakes };
 }
+
+export type MergeResult = { intakes: Intake[]; added: Intake[]; skipped: number };
+
+/**
+ * Ajoute les prises du fichier à celles de l'appareil (SPEC §9.3). Une prise est déjà là si son id existe
+ * sur l'appareil (l'appareil gagne en cas de conflit), ou si une prise de l'appareil, non encore appariée,
+ * a la même heure, la même boisson, le même nom et la même dose : une prise sans id reçoit un id neuf à
+ * chaque lecture, son contenu est la seule façon de la reconnaître.
+ */
+export function mergeIntakes(current: Intake[], incoming: Intake[]): MergeResult {
+  const key = (i: Intake) => JSON.stringify([i.takenAt, i.drinkId, i.name, i.mg]);
+  const ids = new Set(current.map((i) => i.id));
+  const matched = new Set(incoming.filter((i) => ids.has(i.id)).map((i) => i.id));
+  // contenu des prises de l'appareil que leur id n'a pas déjà appariées, compté (deux espressos à 10:00 restent deux)
+  const pool = new Map<string, number>();
+  for (const i of current) if (!matched.has(i.id)) pool.set(key(i), (pool.get(key(i)) ?? 0) + 1);
+  const added = incoming.filter((i) => {
+    if (ids.has(i.id)) return false;
+    const left = pool.get(key(i)) ?? 0;
+    if (left === 0) return true;
+    pool.set(key(i), left - 1);
+    return false;
+  });
+  return { intakes: [...current, ...added], added, skipped: incoming.length - added.length };
+}
