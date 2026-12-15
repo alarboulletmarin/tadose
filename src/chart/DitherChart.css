@@ -5,6 +5,7 @@
 .dither-chart__past { fill: var(--past); }
 .dither-chart__future { fill: var(--fut); }
 .dither-chart__ghost { fill: var(--ghost); }
+.dither-chart__rim { fill: var(--rim); }
 .dither-chart__line { fill: var(--line); }
 .dither-chart__bed { fill: var(--muted); }
 .dither-chart__now { fill: var(--accent); }

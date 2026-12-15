@@ -198,10 +198,12 @@ Pour une colonne de hauteur `h`, la cellule de la ligne `r` a l'intensité `(0,0
 | Calque | Densité | Couleur | Trait du haut |
 |---|---|---|---|
 | Passé | 1 | `--past` | Continu, `--line` |
-| Projection | 0,5 | `--fut` | Pointillé |
+| Projection | 0,6 | `--fut` | Pointillé |
 | Aperçu d'une boisson | 0,34 (seuil fixe) | `--ghost` | Pointillé `--ghost` |
 
-- **Poussière** : au-dessus du sommet de chaque colonne, jusqu'à 5 cellules s'allument avec une probabilité `0,13 · e^(−(k−1)/1,2)` (× 0,6 pour la projection), `k` étant la distance au sommet. Quelques grains s'échappent de la courbe et se raréfient en montant. Ils ne touchent jamais le trait `--line`, qui reste la lecture exacte.
+- **Sommet plein** : les 2 cellules juste sous le trait du haut de chaque colonne (passé et projection) sont toujours allumées, quelle que soit la densité, pour que le profil de la courbe se lise même en vignette (320 px). Aperçu et carrés du suivi exclus.
+- **Liseré (sombre seulement)** : une cellule `--rim` (= `--bg`, transparent en clair) est posée sous chaque cellule du trait du haut, pour que `--line` (#FFD68A) se détache de `--past` (#F7A928), deux tons de luminance proche (rapport 1,43). Le rapport entre `--line` et le liseré est de 14,3. Le liseré prend la place de la première cellule du sommet plein.
+- **Poussière** : au-dessus du sommet de chaque colonne, jusqu'à 3 cellules s'allument avec une probabilité `0,065 · e^(−(k−1)/1,2)` (× 0,6 pour la projection), `k` étant la distance au sommet. Quelques grains s'échappent de la courbe et se raréfient en montant. Ils ne touchent jamais le trait `--line`, qui reste la lecture exacte.
 - **Frisson à l'arrivée d'une boisson** : pendant la transformation de la courbe (§8), une part des cellules change de graine toutes les 70 ms (`graine = 40 + floor(t / 70)`). Cette part décroît de 100 % à 0 en 900 ms (`nz(x, y, 99) < t / 900` garde la graine 0), puis tout est figé. Sans mouvement réduit seulement.
 - Les barres de la semaine et les carrés du calendrier du suivi utilisent le même grain.
 
