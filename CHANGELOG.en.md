@@ -6,7 +6,7 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ### Fixed
 
-- With your finger, you can drag a drink from the Add a dose sheet onto the curve, in any direction.
+- With your finger, you can drag a drink from the Add a dose sheet onto the curve, in any direction, and the sheet steps aside during the gesture so you can see the curve.
 
 ## [0.1.1] - 2026-12-10
 

@@ -14,7 +14,7 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ### Corrigé
 
-- Au doigt, tu peux glisser une boisson de la feuille Ajouter une dose jusqu'à la courbe, dans toutes les directions.
+- Au doigt, tu peux glisser une boisson de la feuille Ajouter une dose jusqu'à la courbe, dans toutes les directions, et la feuille s'efface le temps du geste pour te laisser voir la courbe.
 
 ## [0.1.1] - 2026-12-10
 

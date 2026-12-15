@@ -36,6 +36,7 @@ export function useDrinkDrag() {
     unlisten.current = null;
     if (press.current?.on) setDraft({ drag: null });
     press.current = null;
+    document.querySelector('.sheet-host[data-away]')?.removeAttribute('data-away');
   };
   const endRef = useRef(end);
   useEffect(() => {
@@ -77,6 +78,8 @@ export function useDrinkDrag() {
         p.on = true;
         dragged.current = true;
         dismissAll();
+        // la feuille ouverte s'efface pour montrer la courbe ; elle revient si le geste est abandonné
+        document.querySelector('.sheet-host[data-open]')?.setAttribute('data-away', '');
         // Échap ou perte de focus : le geste est abandonné
         const onKey = (k: KeyboardEvent) => {
           if (k.key !== 'Escape') return;

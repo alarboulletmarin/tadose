@@ -287,7 +287,7 @@ test.describe('au doigt', () => {
   type Point = { x: number; y: number };
 
   /** Geste tactile par CDP : le navigateur applique touch-action et peut reprendre le geste (pointercancel). */
-  async function touchDrag(page: Page, from: ReturnType<Page['locator']>, path: Point[]) {
+  async function touchDrag(page: Page, from: ReturnType<Page['locator']>, path: Point[], release = true) {
     const cdp = await page.context().newCDPSession(page);
     const b = (await from.boundingBox())!;
     let p = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
@@ -299,6 +299,7 @@ test.describe('au doigt', () => {
       }
       p = q;
     }
+    if (!release) return cdp;
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await cdp.detach();
   }
@@ -344,6 +345,25 @@ test.describe('au doigt', () => {
       await touchDrag(page, shortcut(page), [...detour(await center(shortcut(page))), await chartPoint(page, hour)]);
       await expect(toast(page), name).toHaveText(`Espresso ajouté à ${hour}h00`);
     }
+  });
+
+  test('feuille : pendant le geste elle descend et découvre la courbe, elle revient si on lâche ailleurs', async ({ page }) => {
+    await open(page);
+    const dialog = await openSheet(page);
+    const drink = dialog.getByRole('button', { name: /^Double/ });
+    const s = await center(drink);
+    const top = (await dialog.boundingBox())!.y;
+    const cdp = (await touchDrag(page, drink, [await chartPoint(page, 12)], false))!;
+    await page.waitForTimeout(500); // transition CSS de la feuille
+    const viewport = page.viewportSize()!;
+    expect((await dialog.boundingBox())!.y).toBeGreaterThanOrEqual(viewport.height);
+    await expect(page.locator('.chart-card__hint')).toHaveText('Lâche pour ajouter Double espresso à 12h00');
+    // lâcher sous l'écran principal, hors de la courbe : rien n'est ajouté, la feuille revient
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: s.x, y: viewport.height - 20 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(500);
+    expect((await dialog.boundingBox())!.y).toBeCloseTo(top, 0);
+    await expect(rows(page)).toHaveCount(0);
   });
 
   test('feuille : lâcher sur la feuille n’ajoute rien, un toucher coche', async ({ page }) => {
