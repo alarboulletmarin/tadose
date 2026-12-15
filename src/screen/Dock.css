@@ -107,7 +107,7 @@
 /* bandeau flottant : il ne prend pas de hauteur à l'écran */
 .dock__band {
   position: absolute;
-  z-index: 2; /* au-dessus de la liste, elle-même au-dessus du panache */
+  z-index: 2; /* au-dessus de la liste */
   left: 50%;
   bottom: calc(100% + 8px);
   transform: translateX(-50%);

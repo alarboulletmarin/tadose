@@ -6,11 +6,7 @@ import { Pictogram } from '@/brand/Pictogram';
 import { getBeverage } from '@/data/beverages';
 import { Clock, Plus } from '@/ui/icons';
 import { usePop } from '@/ui/usePop';
-import { useLayout } from '@/ui/useLayout';
-import { useDose } from '@/state/store';
-import { useToasts } from '@/toast/store';
 import { armFlight } from '@/fx/arrival';
-import { DockPlume } from './DockPlume';
 import './Dock.css';
 
 type Props = {
@@ -29,10 +25,6 @@ export const badgeLabel = (n: number) => (n > 9 ? '9+' : String(n));
 
 export function Dock({ shortcuts, counts, bump, onAdd, onLongPress, onMore, pickedAt, onNow }: Props) {
   const { t } = useTranslation();
-  const desktop = useLayout() === 'desktop';
-  const dose = useDose();
-  const toasts = useToasts();
-  const toastVisible = dose.sheets.length === 0 && dose.tourStep === null && toasts.length > 0;
   const timer = useRef<number | null>(null);
   const longPressed = useRef(false);
   const { handlers, abort, swallowsClick } = useDrinkDrag();
@@ -46,7 +38,6 @@ export function Dock({ shortcuts, counts, bump, onAdd, onLongPress, onMore, pick
 
   return (
     <nav className="dock" aria-label={t('dock.label')}>
-      {!desktop && <DockPlume hidden={pickedAt !== null || toastVisible} />}
       {pickedAt !== null && (
         <div className="dock__band">
           <Clock />
