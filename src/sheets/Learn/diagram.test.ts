@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { diagramAt, phaseBars } from './diagram';
+import { diagramAt, diagramStill, phaseBars } from './diagram';
 
 describe('learning diagram', () => {
   it('is deterministic and quantized to 110 ms frames', () => {
@@ -23,6 +23,20 @@ describe('learning diagram', () => {
       }
       for (const [, x] of image.fade.matchAll(/M(\d+)/g)) expect(Number(x)).toBeGreaterThanOrEqual(58);
     }
+  });
+
+  it('composes a still image: dense cluster mid-way, few grains either side', () => {
+    const still = diagramStill();
+    expect(still).toEqual(diagramStill());
+    const xs = [...still.blood.matchAll(/M(\d+) (\d+)h1v1h-1z/g)].map((m) => Number(m[1]));
+    const inMiddle = xs.filter((x) => x >= 38 && x < 58).length;
+    expect(inMiddle).toBeGreaterThan(xs.length * 0.7);
+    expect(xs.filter((x) => x < 38).length).toBeGreaterThan(5);
+    expect(xs.every((x) => x >= 13 && x < 58)).toBe(true);
+    const fade = [...still.fade.matchAll(/M(\d+) (\d+)/g)];
+    expect(fade.length).toBeLessThanOrEqual(4);
+    for (const [, x, y] of fade) { expect(Number(x)).toBeGreaterThanOrEqual(58); expect(Number(y)).toBeLessThan(30); }
+    for (const [, , y] of still.blood.matchAll(/M(\d+) (\d+)/g)) { expect(Number(y)).toBeGreaterThanOrEqual(0); expect(Number(y)).toBeLessThan(30); }
   });
 
   it('draws twelve bars per phase, rising then peaking and decaying', () => {

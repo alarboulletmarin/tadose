@@ -29,6 +29,7 @@ export function DitherChart({ cols, rows, values, nowCol, ghostValues, yMax, bed
   const pastPath = useRef<SVGPathElement>(null);
   const futurePath = useRef<SVGPathElement>(null);
   const linePath = useRef<SVGPathElement>(null);
+  const rimPath = useRef<SVGPathElement>(null);
   const ghostPath = useRef<SVGPathElement>(null);
   const ghostLinePath = useRef<SVGPathElement>(null);
   const hasGhost = ghostValues !== undefined;
@@ -63,7 +64,8 @@ export function DitherChart({ cols, rows, values, nowCol, ghostValues, yMax, bed
       }
       set(gridPath, grid);
       set(pastPath, ditherPath(shown, { rows, yMax: max, density: 1, dust: true, toCol: split, seed }));
-      set(futurePath, ditherPath(shown, { rows, yMax: max, density: 0.5, dust: true, fromCol: split, seed }));
+      set(futurePath, ditherPath(shown, { rows, yMax: max, density: 0.6, dust: true, fromCol: split, seed }));
+      set(rimPath, topLinePath(shown, rows, max, 0, split, 1, 1) + topLinePath(shown, rows, max, split, cols, 2, 1));
       set(linePath, topLinePath(shown, rows, max, 0, split) + topLinePath(shown, rows, max, split, cols, 2));
       for (const el of root.current?.querySelectorAll<HTMLElement>('.dither-chart__scale') ?? []) {
         const y = gridY(Number(el.dataset.mg));
@@ -128,6 +130,7 @@ export function DitherChart({ cols, rows, values, nowCol, ghostValues, yMax, bed
         <path className="dither-chart__grid" ref={gridPath} />
         <path className="dither-chart__past" ref={pastPath} />
         <path className="dither-chart__future" ref={futurePath} />
+        <path className="dither-chart__rim" ref={rimPath} />
         <path className="dither-chart__line" ref={linePath} />
         <path className="dither-chart__bed" d={bed} />
         {nowCol !== null && nowCol >= 0 && nowCol <= cols && <path className="dither-chart__now" d={nowColumn(nowCol, cols, rows)} />}

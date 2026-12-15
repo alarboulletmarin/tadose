@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './test';
+import { expect, test, type CDPSession, type Page } from './test';
 import { amountAt } from '../src/engine/model';
 
 const SHOTS = process.env.SHOTS_DIR;
@@ -304,6 +304,19 @@ test.describe('au doigt', () => {
     await cdp.detach();
   }
 
+  /**
+   * Lâche sur la courbe à l'heure pile. La cible est mesurée doigt posé, puis la bulle de l'app doit la confirmer avant
+   * le lâcher : une mesure prise avant le geste pouvait viser un graphique qui avait bougé depuis (CI, 14h15 au lieu de 14h00).
+   */
+  async function dropAt(page: Page, cdp: CDPSession, hour: number) {
+    await expect(async () => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [await chartPoint(page, hour)] });
+      await expect(page.locator('.explore__bubble--accent')).toHaveText(new RegExp(`^${hour}h00 `), { timeout: 500 });
+    }).toPass({ timeout: 5000 });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.detach();
+  }
+
   /** Détours avant d'aller sur la courbe, depuis le centre de la source. */
   const detours: Record<string, (s: Point) => Point[]> = {
     'vers le haut': () => [],
@@ -331,7 +344,7 @@ test.describe('au doigt', () => {
       const dialog = await openSheet(page);
       const drink = dialog.getByRole('button', { name: /^Double/ });
       hour += 2;
-      await touchDrag(page, drink, [...detour(await center(drink)), await chartPoint(page, hour)]);
+      await dropAt(page, (await touchDrag(page, drink, [...detour(await center(drink)), await chartPoint(page, hour)], false))!, hour);
       await expect(dialog, name).toBeHidden();
       await expect(toast(page), name).toHaveText(`Double espresso ajouté à ${hour}h00`);
     }
@@ -342,7 +355,7 @@ test.describe('au doigt', () => {
     let hour = 8;
     for (const [name, detour] of Object.entries(detours)) {
       hour += 2;
-      await touchDrag(page, shortcut(page), [...detour(await center(shortcut(page))), await chartPoint(page, hour)]);
+      await dropAt(page, (await touchDrag(page, shortcut(page), [...detour(await center(shortcut(page))), await chartPoint(page, hour)], false))!, hour);
       await expect(toast(page), name).toHaveText(`Espresso ajouté à ${hour}h00`);
     }
   });
@@ -403,3 +416,59 @@ test.describe('au doigt, 320 px', () => {
     await expect(page.getByRole('dialog')).toBeVisible();
   });
 });
+
+for (const [width, height] of [[390, 844], [320, 568], [1280, 800], [1440, 900]] as const) {
+  for (const language of ['fr', 'en'] as const) {
+    test.describe(`noms des boissons · ${language} · ${width}×${height}`, () => {
+      test.use({ viewport: { width, height } });
+
+      test('toutes les catégories tiennent sans tronquer les noms', async ({ page }) => {
+        await page.addInitScript((lang) => {
+          localStorage.setItem('dose-language', lang);
+          const request = indexedDB.open('keyval-store');
+          request.onsuccess = () => {
+            const db = request.result;
+            const tx = db.transaction('keyval', 'readwrite');
+            const store = tx.objectStore('keyval');
+            const settings = store.get('dose:v1:settings');
+            settings.onsuccess = () => store.put({ ...settings.result, lang }, 'dose:v1:settings');
+            tx.oncomplete = () => db.close();
+          };
+        }, language);
+        await page.goto('/');
+        await expect(page.locator('html')).toHaveAttribute('lang', language);
+        if (width < 1000) await page.locator('.dock__more').click();
+        const picker = page.locator(width < 1000 ? '[role="dialog"]' : '.add-panel');
+        await expect(picker.locator('.add__name').first()).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+
+        const categories = picker.locator('.add__cat');
+        await expect(categories).toHaveCount(3);
+        for (let category = 0; category < await categories.count(); category++) {
+          await categories.nth(category).click();
+          const names = picker.locator('.add__name');
+          await expect(names.first()).toBeVisible();
+          expect(await names.evaluateAll((nodes) => nodes
+            .filter((node) => node.scrollWidth > node.clientWidth || node.scrollHeight > node.clientHeight)
+            .map((node) => ({ name: node.textContent, available: node.clientWidth, needed: node.scrollWidth }))),
+          `Catégorie ${category}, ${language}, ${width}×${height}`).toEqual([]);
+          // cochée, la boisson porte une coche : son nom doit tenir aussi
+          const drinks = picker.locator('.add__drink');
+          for (let i = 0; i < await drinks.count(); i++) {
+            await drinks.nth(i).click();
+            const pressed = picker.locator('.add__drink[aria-pressed="true"] .add__name');
+            await expect(pressed).toHaveCount(1);
+            expect(await pressed.evaluate((node) => node.scrollWidth > node.clientWidth || node.scrollHeight > node.clientHeight),
+              `${await pressed.textContent()} cochée, ${language}, ${width}×${height}`).toBe(false);
+          }
+          expect(await picker.locator('.add__drink').evaluateAll((nodes) => nodes.every((node) => {
+            const { width, height } = node.getBoundingClientRect();
+            return width >= 44 && height >= 44;
+          }))).toBe(true);
+          expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight
+            && document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        }
+      });
+    });
+  }
+}

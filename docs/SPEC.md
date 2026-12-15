@@ -338,7 +338,7 @@ Le **zéro scroll** est obligatoire. Test Playwright : `scrollHeight ≤ clientH
 - [x] **v4** — Tokens de DESIGN §2.2 dans les deux thèmes ; contrastes de §2.3 vérifiés par un test.
 - [x] **v4** — Le graphique et le suivi utilisent le grain stochastique (`src/chart/noise.ts`, testé) : le même état donne toujours les mêmes pixels, aucun damier régulier.
 - [x] **v4** — Toucher un raccourci : les pixels du pictogramme volent jusqu'à la courbe en ≈ 500 ms, puis le grain se fige. Rien au clavier, rien en mouvement réduit.
-- [x] **v4** — Panache tramé au-dessus du dock, filet de pixels ; il s'efface sous un toast ou le bandeau d'heure. Aucune trame sous du texte, aucun fond tramé.
+- [x] **v4** — Filet de pixels au bord du dock (le panache tramé au-dessus a été retiré : la liste le touchait toujours). Aucune trame sous du texte, aucun fond tramé.
 - [x] **v4** — Comprendre : schéma animé (feuille ouverte seulement, image fixe en mouvement réduit) et colonne des phases.
 - [x] **v4** — Au repos, rien ne bouge à l'écran (vérifié par un test Playwright : deux captures à 2 s d'écart sont identiques).
 - [x] Prise en main : 5 étapes, `Passer` à tout moment, relançable depuis Réglages. Rien n'est posé par-dessus l'écran hors de la visite.

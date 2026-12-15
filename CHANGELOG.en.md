@@ -4,6 +4,15 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-15
+
+### Fixed
+
+- On your phone, the grain above the shortcuts no longer spills onto your last intake: it is gone, and only the line of pixels remains.
+- In a small window, the curve keeps its shape: the top of each column is solid, there is less dust, and in dark mode the top line stands out.
+- In Add a dose, drink names are shown in full, in French and English, on phone and computer.
+- With “reduce motion”, the Learn diagram shows a clear still image, with the grains gathered in the blood, instead of scattered dots.
+
 ## [0.1.2] - 2026-12-15
 
 ### Fixed

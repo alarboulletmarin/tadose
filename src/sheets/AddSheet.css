@@ -51,10 +51,11 @@
 }
 
 .add__drink {
+  position: relative;
   width: 84px;
   height: 64px;
   flex: none;
-  padding: 0 4px;
+  padding: 0 1px;
   border: 0;
   border-radius: var(--r-chip);
   background: var(--s2);
@@ -83,7 +84,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -193,5 +194,6 @@
   .add__detail,
   .add__efsa { font-size: 12px; }
 }
-.add__check, .add__arrow { display: inline-flex; vertical-align: -1px; margin-right: 4px; }
-.add__arrow { margin: 0 4px; color: var(--muted); }
+.add__arrow { display: inline-flex; vertical-align: -1px; margin: 0 4px; color: var(--muted); }
+/* dans le coin de la tuile : la coche ne prend pas de place au nom */
+.add__check { position: absolute; top: 6px; left: 6px; display: flex; }
