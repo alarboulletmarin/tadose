@@ -13,5 +13,5 @@
 .journal__actions button:last-child, .journal__done { border: 0; background: var(--accent); color: var(--on-accent); }
 .journal__actions button:disabled { background: var(--s2); color: var(--muted); cursor: default; }
 .journal__done { flex: none; }
-.journal__stats { display: flex; align-items: center; gap: 12px; }
+.journal__stats, .journal__share { display: flex; align-items: center; gap: 12px; }
 @media (max-width: 359px) { .journal__row { gap: 7px; padding-inline: 8px; font-size: var(--fs-secondary); } }

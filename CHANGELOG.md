@@ -12,6 +12,10 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ## [Unreleased]
 
+### Nouveau
+
+- Tu peux partager ta journée en image depuis le Journal : ta courbe, ton total et le reste estimé au coucher, faits sur ton téléphone sans rien envoyer.
+
 ## [0.1.3] - 2026-12-15
 
 ### Corrigé

@@ -1,17 +1,35 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pictogram } from '@/brand/Pictogram';
 import { currentLang, useTranslation } from '@/i18n';
 import { formatNumber, formatTime } from '@/i18n/format';
 import { dayModel } from '@/state/dayModel';
 import { useDose } from '@/state/store';
 import { useDeleteIntakes } from '@/state/useDeleteIntakes';
-import { Bars, Check } from '@/ui/icons';
+import { renderShareImage, shareFile } from '@/share/shareDay';
+import { shareContent, shareFileName } from '@/share/shareImage';
+import { Bars, Check, Share } from '@/ui/icons';
 import { Group, Note, Row } from './ui/Group';
 import './JournalSheet.css';
+
+// L'image est prête avant le toucher : iOS n'ouvre la feuille de partage que pendant le geste.
+function useShareImage() {
+  const { i18n } = useTranslation();
+  const { intakes, settings, day, now } = useDose();
+  const ready = useRef<Promise<File> | null>(null);
+  const lang = currentLang();
+  useEffect(() => {
+    const content = shareContent({ intakes, params: { halfLifeH: settings.halfLifeH }, day, bedtime: settings.bedtime, now }, i18n.getFixedT(lang), lang);
+    ready.current = renderShareImage(content).then((blob) => new File([blob], shareFileName(day), { type: 'image/png' }));
+    ready.current.catch(() => {});
+    // ponytail: un changement de thème pendant que le Journal est ouvert n'est repris qu'à sa réouverture
+  }, [i18n, intakes, settings.halfLifeH, settings.bedtime, day, now, lang]);
+  return () => ready.current ?? Promise.reject(new Error('share image not ready'));
+}
 
 export function JournalSheet() {
   const { t } = useTranslation();
   const dose = useDose();
+  const image = useShareImage();
   const remove = useDeleteIntakes();
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
@@ -43,6 +61,7 @@ export function JournalSheet() {
     </div>}
     <Group>
       <Row label={<span className="journal__stats"><Bars />{t('journal.stats')}</span>} onClick={() => dose.pushSheet('stats')} />
+      <Row label={<span className="journal__share"><Share />{t('share.action')}</span>} meta={null} onClick={() => void image().then(shareFile)} />
     </Group>
     <button type="button" className="journal__done" onClick={dose.closeSheets}>{t('journal.done')}</button>
   </>;
