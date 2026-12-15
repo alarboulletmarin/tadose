@@ -26,9 +26,9 @@ Les pages v3, v2 et v1 sont archivées.
 
 1. **ABSOLU — La trame est la signature.** Graphique, barres du suivi, pictogrammes, grain du logo et ambiance sont faits de pixels carrés. **Aucun dégradé CSS**, nulle part.
 2. **ABSOLU — Deux trames, pas plus.**
-   - **Grain stochastique** (bruit figé par pixel, §4.2) pour tout ce qui est grand : courbe, barres et calendrier du suivi, panache au-dessus du dock, schéma de Comprendre. Il ne dessine aucun motif : c'est voulu, le damier régulier faisait « décor ».
+   - **Grain stochastique** (bruit figé par pixel, §4.2) pour tout ce qui est grand : courbe, barres et calendrier du suivi, schéma de Comprendre. Il ne dessine aucun motif : c'est voulu, le damier régulier faisait « décor ».
    - **Matrice ordonnée Bayer 4×4** seulement pour ce qui est minuscule : pictogrammes 16 × 16 et grain du logo, où un motif régulier reste lisible.
-3. **ABSOLU — Jamais de trame sous du texte.** La trame vit dans des objets (courbe, pictogrammes, schéma) et dans les zones sans texte (panache du dock). Une zone tramée disparaît dès qu'une bulle de texte passe dessus. **Pas de fond tramé** : essayé en v4, refusé.
+3. **ABSOLU — Jamais de trame sous du texte.** La trame vit dans des objets (courbe, pictogrammes, schéma). Une zone tramée disparaît dès qu'une bulle de texte passe dessus. **Pas de fond tramé** : essayé en v4, refusé.
 4. **ABSOLU — Le mouvement porte une information.** Les pixels bougent quand une boisson arrive, quand on ouvre Comprendre, au lancement. **Aucune animation permanente** au repos.
 5. **ABSOLU — Un seul écran.** Aucune route. Tout le reste s'ouvre en **feuille** (mobile, tablette) ou en **boîte de dialogue** (desktop).
 6. **ABSOLU — Zéro scroll** sur l'écran principal, de 320 × 568 au desktop. Seules les feuilles défilent.
@@ -117,7 +117,7 @@ Espresso plus profond et ambre plus franc qu'en v3.
 | `--muted` | `#B8A88D` | `#54473A` | Texte secondaire |
 | `--grid` | `#3A2E24` | `#D2BF9C` | Grille du graphique |
 | `--past` | `#F7A928` | `#B4560E` | Pixels passés, pixels qui volent |
-| `--fut` | `#B9661C` | `#C77A33` | Pixels de la projection, panache du dock, filet de pixels du dock |
+| `--fut` | `#B9661C` | `#C77A33` | Pixels de la projection, filet de pixels du dock |
 | `--line` | `#FFD68A` | `#120D09` | Trait de la courbe |
 | `--ghost` | `#F8EEDB` | `#120D09` | Aperçu en pointillés d'une boisson |
 | `--accent` | `#F7A928` | `#9B4A0C` | Bouton +, CTA, heure d'ajout, **tête de lecture « Maintenant »**, phase en cours |
@@ -187,7 +187,7 @@ export const nz = (x: number, y: number, k = 0) => {
   const v = Math.sin(x * 12.9898 + y * 78.233 + k * 37.719) * 43758.5453;
   return v - Math.floor(v); // [0, 1)
 };
-// bruit de valeur lissé, pour les bords irréguliers (panache du dock, schéma)
+// bruit de valeur lissé, pour les bords irréguliers (schéma)
 export const vnz = (x: number, y: number, k = 0) => { /* interpolation smoothstep de nz aux 4 coins */ };
 ```
 
@@ -258,8 +258,7 @@ De haut en bas :
 4. **Prises** : les 2 dernières prises (pictogramme, nom, heure, mg), plus `Tout voir` avec le nombre du jour.
 5. **Dock** : 3 raccourcis (pictogramme, nom court, `+60 mg`) et un bouton **+** accent de 56 px.
    - Fond `--bg`. Son bord haut est un **filet de pixels** : un pixel `--fut` de 2 × 2 px tous les 6 px (motif répété en `background-image` SVG, pas de dégradé).
-   - Juste au-dessus, un **panache de grain** de 57 px de haut monte de la liste vers le dock : cellules de 3 px en `--fut`, densité qui croît vers le bas (`0,5 · t^1,7`, `t` de 0 en haut à 1 en bas) multipliée par un bruit de valeur (`0,35 + 1,1 · vnz(x/9, y/6)`) : le bord est déchiré, irrégulier. `pointer-events: none`.
-   - Le panache **s'efface** (opacité 0 en .2 s `ease-out`) dès qu'un texte passe dessus : bandeau d'heure d'ajout, ou toast visible. Il revient quand ils partent.
+   - Pas de panache de grain au-dessus : essayé en v4, retiré. L'écran sans scroll remplit la place jusqu'au dock, la liste l'aurait toujours touché.
    - Quand une heure est choisie, un bandeau `Ajout à 17h30 · Maintenant` s'affiche au-dessus.
    - Le compteur de prises du jour sur un raccourci affiche 1, 2, 3, puis `9+`.
 
@@ -419,7 +418,7 @@ Règles (d'après Emil Kowalski) :
 | Tête de lecture | Aucune animation : elle est à sa place |
 | Schéma de Comprendre | Image par image, 110 ms, feuille ouverte seulement (§5.4 bis) |
 
-**Ce qui ne bouge jamais au repos** : le panache du dock, la tête de lecture, le logo d'en-tête, la courbe. Un mouvement continu en bordure d'écran attire l'œil en permanence ; tadose ne fait pas ça.
+**Ce qui ne bouge jamais au repos** : la tête de lecture, le logo d'en-tête, la courbe. Un mouvement continu en bordure d'écran attire l'œil en permanence ; tadose ne fait pas ça.
 
 `prefers-reduced-motion: reduce` coupe tous les déplacements (transform, clip-path, vol, frisson, schéma animé) ; les fondus d'opacité restent. La courbe saute alors directement à sa valeur, sans vol de pixels ni frisson.
 

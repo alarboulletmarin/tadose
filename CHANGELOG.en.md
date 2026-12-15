@@ -6,6 +6,7 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ### Fixed
 
+- On your phone, the grain above the shortcuts no longer spills onto your last intake: it is gone, and only the line of pixels remains.
 - In a small window, the curve keeps its shape: the top of each column is solid, there is less dust, and in dark mode the top line stands out.
 
 ## [0.1.2] - 2026-12-15

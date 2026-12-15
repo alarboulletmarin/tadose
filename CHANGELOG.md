@@ -14,6 +14,7 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ### Corrigé
 
+- Sur téléphone, le grain au-dessus des raccourcis ne déborde plus sur ta dernière prise : il est retiré, seul le filet de pixels reste.
 - Sur un petit écran, la courbe garde sa forme : le sommet est plein et plus épais, la projection plus dense, et en sombre le trait du haut se détache du grain.
 
 ## [0.1.2] - 2026-12-15
