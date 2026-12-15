@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.1.4",
+    "date": "2026-12-15",
+    "sections": {
+      "added": [
+        "Tu peux partager ta journée en image depuis le Journal : ta courbe, ton total et le reste estimé au coucher, faits sur ton téléphone sans rien envoyer."
+      ],
+      "changed": [
+        "Importer un fichier ajoute ses prises aux tiennes sans rien écraser : celles que tu as déjà ne sont pas doublées, et tes réglages restent les mêmes."
+      ]
+    }
+  },
+  {
     "version": "0.1.3",
     "date": "2026-12-15",
     "sections": {

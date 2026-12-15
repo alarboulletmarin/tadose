@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.1.4",
+    "date": "2026-12-15",
+    "sections": {
+      "added": [
+        "You can share your day as an image from the Journal: your curve, your total and what is estimated at bedtime, made on your phone without sending anything."
+      ],
+      "changed": [
+        "Importing a file now adds its intakes to yours without overwriting anything: the ones you already have are not doubled, and your settings stay the same."
+      ]
+    }
+  },
+  {
     "version": "0.1.3",
     "date": "2026-12-15",
     "sections": {
