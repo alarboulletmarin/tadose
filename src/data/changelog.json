@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.1.3",
+    "date": "2026-12-15",
+    "sections": {
+      "fixed": [
+        "Sur téléphone, le grain au-dessus des raccourcis ne déborde plus sur ta dernière prise : il est retiré, seul le filet de pixels reste.",
+        "Sur un petit écran, la courbe garde sa forme : le sommet est plein et plus épais, la projection plus dense, et en sombre le trait du haut se détache du grain.",
+        "Dans Ajouter, tu peux lire les noms des boissons en entier, en français comme en anglais, sur téléphone et sur ordinateur.",
+        "Avec « réduire les animations », le schéma de Comprendre montre une image fixe lisible, avec les grains regroupés dans le sang, au lieu d'un nuage de points épars."
+      ]
+    }
+  },
+  {
     "version": "0.1.2",
     "date": "2026-12-15",
     "sections": {

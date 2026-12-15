@@ -12,6 +12,8 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-15
+
 ### Corrigé
 
 - Sur téléphone, le grain au-dessus des raccourcis ne déborde plus sur ta dernière prise : il est retiré, seul le filet de pixels reste.
