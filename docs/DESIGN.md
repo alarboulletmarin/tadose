@@ -163,6 +163,7 @@ Auto (`prefers-color-scheme`), Clair, Sombre. Le sombre est la référence. Une 
 | Titre de feuille | 20 px, 17 px avec un bouton retour | idem | 100 | 600 | −0.01em |
 | Corps | 15–16 px | 15–16 px | 100 | 400 | 0 |
 | Secondaire | 13–14 px | 14–15 px | 100 | 400–500 | 0 |
+| Nom de boisson (Ajouter / Modifier) | 12 px | 12 px | 100 | 600 | 0 |
 | Axes, unités | 11–12 px | 12 px | 100 | 400 | 0 |
 
 `mg` est toujours plus petit que la valeur, en largeur normale et en `--muted`.
