@@ -4,6 +4,10 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ## [Unreleased]
 
+### Fixed
+
+- In Add a dose, drink names are shown in full, in French and English, on phone and computer.
+
 ## [0.1.2] - 2026-12-15
 
 ### Fixed

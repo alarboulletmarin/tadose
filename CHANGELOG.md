@@ -12,6 +12,10 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ## [Unreleased]
 
+### Corrigé
+
+- Dans Ajouter, tu peux lire les noms des boissons en entier, en français comme en anglais, sur téléphone et sur ordinateur.
+
 ## [0.1.2] - 2026-12-15
 
 ### Corrigé
