@@ -33,7 +33,8 @@ const TREND: Record<Trend, { key: string; Glyph: typeof TrendUp }> = {
 type Props = { model: DayModel; cols: number; rows: number; onLearn: () => void; onNow: () => void; onAdd: () => void };
 
 export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }: Props) {
-  // autant de lignes que la hauteur en permet à cellules carrées : le graphique remplit la carte
+  // autant de lignes que la hauteur en permet à cellules carrées : le graphique remplit la carte.
+  // Sur un écran bas (barres du navigateur), jusqu'à la moitié des lignes prévues plutôt qu'un graphique moins large.
   const plot = useRef<HTMLDivElement>(null);
   const [rows, setRows] = useState(minRows);
   useLayoutEffect(() => {
@@ -41,7 +42,7 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
     if (!el) return;
     const ro = new ResizeObserver(([entry]) => {
       const { width, height } = entry!.contentRect;
-      if (width > 0) setRows(Math.max(minRows, Math.min(minRows * 3, Math.floor(((height - 20) * cols) / width) - FOOT_ROWS)));
+      if (width > 0) setRows(Math.max(Math.ceil(minRows / 2), Math.min(minRows * 3, Math.floor(((height - 20) * cols) / width) - FOOT_ROWS)));
     });
     ro.observe(el);
     return () => ro.disconnect();

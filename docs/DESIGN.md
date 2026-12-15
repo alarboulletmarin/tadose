@@ -173,7 +173,7 @@ Auto (`prefers-color-scheme`), Clair, Sombre. Le sombre est la référence. Une 
 
 ### 4.1 Grille
 
-- Matrice de cellules carrées `C × R`, avec un pixel allumé de **0,8 cellule**. Mobile 96 × 46, tablette 160 × 64, desktop 200 × 70.
+- Matrice de cellules carrées `C × R`, avec un pixel allumé de **0,8 cellule**. Mobile 96 × 46, tablette 160 × 64, desktop 200 × 70. `R` suit la hauteur de la carte, de `R / 2` à `3 R` : le graphique prend toujours toute la largeur, quitte à perdre des lignes sur un écran bas.
 - Rendu : un `<path>` SVG par calque, `shape-rendering="crispEdges"`.
 - Axe X : de **6h à 2h** (20 h).
 
