@@ -144,20 +144,22 @@ test('export puis import à l’identique ; Annuler restaure ; un fichier invali
   await bad.getByRole('button', { name: 'OK' }).click();
   await expect(page.locator('.recent__row')).toHaveCount(2);
 
-  // un autre contenu, puis Annuler
+  // le fichier d'un autre appareil : ses prises s'ajoutent, les réglages restent, Annuler restaure
   await openSettings(page);
-  await pick(page, JSON.stringify({ ...first.data, settings: { ...first.data.settings, bedtime: '22:00' }, intakes: [] }));
-  const done = page.getByRole('status').filter({ hasText: '0 prise importée' });
-  await expect(page.locator('.recent__row')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /Au coucher, 22h00/ })).toBeVisible();
+  const other = { ...first.data.intakes[0], id: 'autre-appareil', takenAt: first.data.intakes[0].takenAt - 60_000 };
+  await pick(page, JSON.stringify({ ...first.data, settings: { ...first.data.settings, bedtime: '22:00' }, intakes: [...first.data.intakes, other] }));
+  const done = page.getByRole('status').filter({ hasText: '1 ajoutée · 2 déjà là' });
+  await expect(done).toBeVisible();
+  await expect(page.locator('.recent__row')).toHaveCount(3);
+  await expect(page.getByRole('button', { name: /Au coucher, 23h00/ })).toBeVisible();
   await done.getByRole('button', { name: 'Annuler' }).click();
   await expect(page.locator('.recent__row')).toHaveCount(2);
-  await expect(page.getByRole('button', { name: /Au coucher, 23h00/ })).toBeVisible();
 
-  // aller-retour
+  // son propre export : rien n'est ajouté
   await openSettings(page);
   await pick(page, JSON.stringify(first.data));
-  await expect(page.getByRole('status').filter({ hasText: '2 prises importées' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: '0 ajoutée · 2 déjà là' })).toBeVisible();
+  await expect(page.locator('.recent__row')).toHaveCount(2);
   await openSettings(page);
   const second = await exportData(page);
   expect(second.data.intakes).toEqual(first.data.intakes);
@@ -238,9 +240,10 @@ test('valeurs limites au coucher : zéro, 1000 prises énormes, jour passé, en 
   await close(page);
 
   await openSettings(page);
+  await dialog(page).getByRole('radio', { name: 'English' }).check(); // l'import garde les réglages de l'appareil
   const intakes = Array.from({ length: 1000 }, (_, i) => ({ id: `x${i}`, drinkId: 'zzz', name: 'x'.repeat(80), mg: 5000, takenAt: at(13).getTime() }));
-  await pick(page, JSON.stringify({ app: 'dose', format: 1, settings: { lang: 'en' }, intakes }));
-  await expect(page.getByRole('status').filter({ hasText: '1,000 intakes imported' })).toBeVisible();
+  await page.getByLabel('Import a tadose file (JSON)').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'dose', format: 1, settings: { lang: 'en' }, intakes })) });
+  await expect(page.getByRole('status').filter({ hasText: '1,000 intakes added' })).toBeVisible();
   await page.locator('.bed-row').click();
   await expect(page.locator('.gauge__cells [data-on]')).toHaveCount(30);
   await expect(page.locator('.bed-sheet__drink strong')).toHaveText(['would go over the mark', 'would go over the mark']);
