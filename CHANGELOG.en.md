@@ -4,6 +4,10 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ## [Unreleased]
 
+### Fixed
+
+- On your phone, the grain above the shortcuts no longer spills onto your last intake: it is gone, and only the line of pixels remains.
+
 ## [0.1.2] - 2026-12-15
 
 ### Fixed

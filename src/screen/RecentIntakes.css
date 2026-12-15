@@ -101,5 +101,3 @@
   .recent__empty { font-size: 14px; padding: 8px 16px; line-height: 1.3; }
 }
 
-/* au-dessus du panache du dock : le grain passe sous les cartes, jamais sous du texte */
-.recent__list, .bed-row { position: relative; z-index: 1; }
