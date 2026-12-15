@@ -30,7 +30,7 @@ export function parseImport(text: string, currentSettings: Settings = DEFAULT_SE
   return { ok: true, settings: normalizeSettings(file.settings, currentSettings), intakes };
 }
 
-export type MergeResult = { intakes: Intake[]; added: number; skipped: number };
+export type MergeResult = { intakes: Intake[]; added: Intake[]; skipped: number };
 
 /**
  * Ajoute les prises du fichier à celles de l'appareil (SPEC §9.3). Une prise est déjà là si son id existe
@@ -52,5 +52,5 @@ export function mergeIntakes(current: Intake[], incoming: Intake[]): MergeResult
     pool.set(key(i), left - 1);
     return false;
   });
-  return { intakes: [...current, ...added], added: added.length, skipped: incoming.length - added.length };
+  return { intakes: [...current, ...added], added, skipped: incoming.length - added.length };
 }

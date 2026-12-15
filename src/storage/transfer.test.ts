@@ -105,42 +105,42 @@ describe('merge', () => {
   };
 
   it('adds everything to an empty device', () => {
-    expect(mergeIntakes([], base)).toEqual({ intakes: base, added: 3, skipped: 0 });
+    expect(mergeIntakes([], base)).toEqual({ intakes: base, added: base, skipped: 0 });
   });
 
   it('adds nothing when the device imports its own export', () => {
     const own = read(JSON.parse(JSON.stringify(buildExport(current, base, new Date()))).intakes);
-    expect(mergeIntakes(base, own)).toEqual({ intakes: base, added: 0, skipped: 3 });
+    expect(mergeIntakes(base, own)).toEqual({ intakes: base, added: [], skipped: 3 });
   });
 
   it('adds the intakes of another device without duplicates', () => {
     const other = [intake(2), intake(7), intake(8)];
     const r = mergeIntakes(base, other);
     expect(r.intakes.map((i) => i.id)).toEqual(['id-0', 'id-1', 'id-2', 'id-7', 'id-8']);
-    expect([r.added, r.skipped]).toEqual([2, 1]);
+    expect([r.added.length, r.skipped]).toEqual([2, 1]);
   });
 
   it('keeps the device intake when the same id holds another content', () => {
     const r = mergeIntakes(base, [{ ...intake(1), mg: 200, name: 'Autre' }]);
-    expect(r).toEqual({ intakes: base, added: 0, skipped: 1 });
+    expect(r).toEqual({ intakes: base, added: [], skipped: 1 });
   });
 
   it('does not double intakes without id imported twice, even identical ones', () => {
     const noId = [intake(1), intake(1), intake(2)].map((i) => ({ ...i, id: undefined }));
     const once = mergeIntakes(base.slice(0, 1), read(noId));
-    expect([once.added, once.skipped]).toEqual([3, 0]);
+    expect([once.added.length, once.skipped]).toEqual([3, 0]);
     const twice = mergeIntakes(once.intakes, read(noId));
-    expect(twice).toEqual({ intakes: once.intakes, added: 0, skipped: 3 });
+    expect(twice).toEqual({ intakes: once.intakes, added: [], skipped: 3 });
     // le fichier en a deux, l'appareil une seule : la seconde est ajoutée
     const partial = mergeIntakes([intake(1)], read(noId.slice(0, 2)));
-    expect([partial.added, partial.skipped]).toEqual([1, 1]);
+    expect([partial.added.length, partial.skipped]).toEqual([1, 1]);
   });
 
   it('counts a device intake once, by id before content', () => {
     // même contenu que id-1, mais sans id : l'appareil n'en a qu'une, déjà appariée par son id
     const copy = { ...intake(1), id: undefined };
     const r = mergeIntakes([intake(1)], read([intake(1), copy]));
-    expect([r.added, r.skipped]).toEqual([1, 1]);
+    expect([r.added.length, r.skipped]).toEqual([1, 1]);
   });
 
   it('merges 10 000 intakes into 10 000 quickly', () => {
@@ -149,6 +149,6 @@ describe('merge', () => {
     const start = performance.now();
     const r = mergeIntakes(mine, theirs);
     expect(performance.now() - start).toBeLessThan(500);
-    expect([r.intakes.length, r.added, r.skipped]).toEqual([15_000, 5_000, 5_000]);
+    expect([r.intakes.length, r.added.length, r.skipped]).toEqual([15_000, 5_000, 5_000]);
   });
 });

@@ -36,15 +36,16 @@ export function SettingsSheet() {
       toast({ text: t('toast.importError'), action: 'ok', ms: 8000 });
       return;
     }
-    // les réglages de l'appareil restent en place ; seul Annuler remet les prises d'avant
-    const previous = intakes;
-    const merged = mergeIntakes(previous, result.intakes);
+    // les réglages de l'appareil restent en place
+    const merged = mergeIntakes(intakes, result.intakes);
     dose.setIntakes(merged.intakes);
+    const addedIds = merged.added.map((i) => i.id);
     toast({
-      text: t('toast.imported', { added: merged.added, skipped: merged.skipped }),
+      text: t('toast.imported', { added: addedIds.length, skipped: merged.skipped }),
       action: 'undo',
       ms: 8000,
-      undo: () => dose.setIntakes(previous),
+      // retire les prises de cet import seulement : ce qui a été fait depuis reste
+      undo: () => void dose.removeIntakes(addedIds),
     });
   };
 
