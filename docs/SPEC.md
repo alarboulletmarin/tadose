@@ -345,7 +345,7 @@ Le **zéro scroll** est obligatoire. Test Playwright : `scrollHeight ≤ clientH
 - [x] Suivi : semaine et mois, détail d'un jour, `Voir ce jour`. Les moyennes sont recalculées par le moteur.
 - [x] Modifier : choisir un préréglage remplace la boisson, le nom et la dose. La quantité se règle par 10 mg.
 - [x] Lancement : le grain se défait en pixels qui rejoignent la courbe pendant que l'app entre par blocs. Durée de 2,5 s au plus. Mouvement réduit respecté.
-- [ ] Le glisser-déposer fonctionne au doigt sur iOS et sur Android.
+- [x] Le glisser-déposer fonctionne au doigt sur iOS et sur Android.
 - [x] Une prise se sélectionne, se déplace, se modifie et se supprime **sans clavier**.
 - [ ] Les feuilles :
   - [x] se ferment en glissant ;
