@@ -4,6 +4,10 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ## [Unreleased]
 
+### Fixed
+
+- In a small window, the curve keeps its shape: the top of each column is solid, there is less dust, and in dark mode the top line stands out.
+
 ## [0.1.2] - 2026-12-15
 
 ### Fixed

@@ -12,6 +12,10 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ## [Unreleased]
 
+### Corrigé
+
+- Sur un petit écran, la courbe garde sa forme : le sommet est plein et plus épais, la projection plus dense, et en sombre le trait du haut se détache du grain.
+
 ## [0.1.2] - 2026-12-15
 
 ### Corrigé
