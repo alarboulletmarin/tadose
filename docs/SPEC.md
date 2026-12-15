@@ -10,7 +10,7 @@ Spécification fonctionnelle de la v1.0. Elle se lit avec **DESIGN.md** (l'appar
 
 - Gratuit. Pas de compte, de tracking, de pub, de backend ni d'IA.
 - 100 % front, **offline-first**, PWA installable.
-- Les données restent sur l'appareil. Export et import en JSON.
+- Les données restent sur l'appareil. Export et import en JSON. L'image « Partager ma journée » est faite sur l'appareil et ne part que par le choix de la personne.
 - FR et EN. Thème Auto, Clair ou Sombre.
 - Soutien facultatif via Ko-fi (`https://ko-fi.com/andrealarboulletmarin`), jamais en interruption.
 - **Hors périmètre v1** : notifications, gamification (séries, badges de réussite), objectifs, synchronisation, intégration santé, widgets, boissons personnalisées.
@@ -109,6 +109,7 @@ Sur desktop, s'ajoutent le panneau d'ajout permanent et un footer.
 | Changer de jour | Chevrons de l'en-tête | Jour passé consultable et modifiable. On ne peut pas avancer au-delà d'aujourd'hui. |
 | Comprendre | Pastille de tendance, ou `Comprendre` sur desktop | Feuille contextuelle (§7) |
 | Suivi | Icône à barres de l'en-tête, ou Journal, puis « Suivi de la semaine et du mois » | Feuille Suivi (§7 bis) |
+| Partager ma journée | Journal, puis « Partager ma journée » | Une image carrée (PNG 1080 × 1080) du jour affiché est faite **sur l'appareil**, sans requête réseau : wordmark, total bu, nombre de prises et heure de la dernière, reste estimé au coucher et sa zone, repère EFSA au-delà de 400 mg, courbe tramée (maintenant et projection aujourd'hui seulement), `tadose.app`. Elle part par la feuille de partage du système ; sans partage de fichiers (desktop), elle se télécharge (`tadose-AAAA-MM-JJ.png`). Annuler la feuille ne fait rien : ni erreur ni toast. Un jour vide se partage aussi. |
 
 **Clavier** (desktop et tablette avec clavier) :
 
