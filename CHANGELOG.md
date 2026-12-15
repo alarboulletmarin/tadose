@@ -16,6 +16,10 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 - Tu peux partager ta journée en image depuis le Journal : ta courbe, ton total et le reste estimé au coucher, faits sur ton téléphone sans rien envoyer.
 
+### Amélioré
+
+- Importer un fichier ajoute ses prises aux tiennes sans rien écraser : celles que tu as déjà ne sont pas doublées, et tes réglages restent les mêmes.
+
 ## [0.1.3] - 2026-12-15
 
 ### Corrigé

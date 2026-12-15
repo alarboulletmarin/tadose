@@ -68,7 +68,7 @@
   "toast.addedAt": "{drink} added at {time}",
   "toast.deleted": "{drink} deleted",
   "toast.deletedMany": "{n, plural, one {# intake deleted} other {# intakes deleted}}",
-  "toast.imported": "{n, plural, one {# intake imported} other {# intakes imported}}",
+  "toast.imported": "{skipped, plural, =0 {{added, plural, one {# intake added} other {# intakes added}}} other {{added, plural, other {# added}} · # skipped}}",
   "toast.importError": "File not recognised",
   "toast.update": "<b>tadose {version}</b> is ready",
   "toast.whatsNew": "What’s new",
