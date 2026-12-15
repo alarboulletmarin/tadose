@@ -87,6 +87,8 @@ for (const [width, height] of [[390, 844], [320, 568], [820, 1180], [1440, 900]]
       const before = await grains(page).getAttribute('d');
       await page.waitForTimeout(240);
       expect(await grains(page).getAttribute('d')).toBe(before);
+      const xs = [...before!.matchAll(/M(\d+) \d+h1v1h-1z/g)].map((m) => Number(m[1]));
+      expect(xs.filter((x) => x >= 32 && x < 64).length).toBeGreaterThan(xs.length / 2);
       const bounds = await page.locator('.learn-diagram').boundingBox();
       expect(bounds!.x).toBeGreaterThanOrEqual(0);
       expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width!);

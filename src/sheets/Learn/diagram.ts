@@ -26,6 +26,20 @@ export function diagramAt(t: number) {
   return { cup, blood, fade };
 }
 
+// Image fixe du mouvement réduit : amas dense « dans le sang » centré sous le libellé du milieu
+export function diagramStill() {
+  const mid = 15, cells = new Set<string>(), fadeCells = new Set<string>();
+  for (let j = 0; j < 120; j++) {
+    if (j < 22) cells.add(`${13 + Math.floor(nz(j, 0, 41) * 24)} ${Math.round(mid + (nz(j, 1, 42) - 0.5) * 10)}`);
+    else if (j < 118) {
+      const x = Math.min(57, 48 + Math.round((nz(j, 0, 43) + nz(j, 1, 44) - 1) * 10));
+      cells.add(`${x} ${mid + Math.round((nz(j, 2, 45) + nz(j, 3, 46) - 1) * 8)}`);
+    } else fadeCells.add(`${60 + Math.floor(nz(j, 0, 47) * 14)} ${mid + Math.round((nz(j, 1, 48) - 0.5) * 8)}`);
+  }
+  const path = (set: Set<string>) => [...set].map((c) => 'M' + c + 'h1v1h-1z').join('');
+  return { cup: diagramAt(0).cup, blood: path(cells), fade: path(fadeCells) };
+}
+
 export function phaseBars(index: number) {
   let path = '';
   for (let row = 0; row < 12; row++) {
