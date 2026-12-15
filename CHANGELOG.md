@@ -12,6 +12,10 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ## [Unreleased]
 
+### Corrigé
+
+- Avec « réduire les animations », le schéma de Comprendre montre une image fixe lisible, avec les grains regroupés dans le sang, au lieu d'un nuage de points épars.
+
 ## [0.1.2] - 2026-12-15
 
 ### Corrigé

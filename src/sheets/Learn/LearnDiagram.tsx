@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from '@/i18n';
 import { useDose } from '@/state/store';
-import { diagramAt, FRAME_MS } from './diagram';
+import { diagramAt, diagramStill, FRAME_MS } from './diagram';
 import './LearnDiagram.css';
 
-const STILL = diagramAt(2600);
+const STILL = diagramStill();
 
 export function LearnDiagram({ hours }: { hours: number }) {
   const { t } = useTranslation();

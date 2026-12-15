@@ -4,6 +4,10 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ## [Unreleased]
 
+### Fixed
+
+- With “reduce motion”, the Learn diagram shows a clear still image, with the grains gathered in the blood, instead of scattered dots.
+
 ## [0.1.2] - 2026-12-15
 
 ### Fixed
