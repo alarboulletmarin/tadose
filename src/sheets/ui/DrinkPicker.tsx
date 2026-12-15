@@ -49,9 +49,9 @@ export function DrinkPicker({ value, onPick, keepOnRepeat, drag }: Props) {
               }}
               onContextMenu={(e) => drag && e.preventDefault()}
             >
+              {on && <span className="add__check" aria-hidden="true"><Check size={12} /></span>}
               <Pictogram id={b.id} size={20} />
               <span className="add__name">
-                {on && <span className="add__check" aria-hidden="true"><Check size={12} /></span>}
                 {t(`drink.${b.id}Short`, { defaultValue: name })}
               </span>
               <span className="add__mg">{b.mg} {t('read.unit')}</span>

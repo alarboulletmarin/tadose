@@ -439,6 +439,15 @@ for (const [width, height] of [[390, 844], [320, 568], [1280, 800], [1440, 900]]
             .filter((node) => node.scrollWidth > node.clientWidth || node.scrollHeight > node.clientHeight)
             .map((node) => ({ name: node.textContent, available: node.clientWidth, needed: node.scrollWidth }))),
           `Catégorie ${category}, ${language}, ${width}×${height}`).toEqual([]);
+          // cochée, la boisson porte une coche : son nom doit tenir aussi
+          const drinks = picker.locator('.add__drink');
+          for (let i = 0; i < await drinks.count(); i++) {
+            await drinks.nth(i).click();
+            const pressed = picker.locator('.add__drink[aria-pressed="true"] .add__name');
+            await expect(pressed).toHaveCount(1);
+            expect(await pressed.evaluate((node) => node.scrollWidth > node.clientWidth || node.scrollHeight > node.clientHeight),
+              `${await pressed.textContent()} cochée, ${language}, ${width}×${height}`).toBe(false);
+          }
           expect(await picker.locator('.add__drink').evaluateAll((nodes) => nodes.every((node) => {
             const { width, height } = node.getBoundingClientRect();
             return width >= 44 && height >= 44;
