@@ -13,7 +13,7 @@ See what you drink. tadose draws the caffeine estimated in your body over the da
 ## Why tadose
 
 - **One curve, one glance.** From 6 am to 2 am, a dithered curve shows the caffeine estimated in your body, its peak and where it is heading.
-- **Bedtime, first.** tadose tells you how much will be left when you go to bed, and why. The only zone on the chart is the EFSA reference of 100 mg at bedtime: a threshold, never a goal.
+- **Bedtime, first.** tadose tells you how much will be left when you go to bed, and why. The bedtime sheet sets that estimate against the EFSA reference of 100 mg at bedtime: a threshold, never a goal.
 
   ![The bedtime sheet: about 34 mg estimated at 11:00 pm, below the 100 mg EFSA marker, with the latest time for one more coffee.](docs/images/tadose-ph-gallery-03.png)
 
