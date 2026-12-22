@@ -25,7 +25,7 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 - Si tu laisses tadose ouverte pendant la nuit, elle passe bien au nouveau jour à 6h au lieu de rester sur « Hier ».
 - Téléphone couché, la courbe retrouve sa taille : elle est à gauche, ton coucher et tes prises à droite.
-- Dans le suivi, tes moyennes commencent au jour de ta première prise, au lieu de compter les jours où tu n'utilisais pas encore tadose.
+- Dans le suivi, tes moyennes commencent au jour de ta première prise, sans compter les jours d'avant.
 
 ### Interne
 
