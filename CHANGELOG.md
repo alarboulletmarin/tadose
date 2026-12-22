@@ -12,6 +12,10 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ## [Unreleased]
 
+### Amélioré
+
+- tadose demande à ton navigateur de garder tes prises, pour qu'il ne les efface pas de lui-même.
+
 ## [0.1.4] - 2026-12-15
 
 ### Nouveau

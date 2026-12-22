@@ -4,6 +4,10 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ## [Unreleased]
 
+### Changed
+
+- tadose asks your browser to keep your intakes, so it does not clear them on its own.
+
 ## [0.1.4] - 2026-12-15
 
 ### Added
