@@ -39,7 +39,6 @@
   color: var(--fg);
   font-size: 14px;
   font-weight: 600;
-  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -48,6 +47,8 @@
   position: relative;
 }
 
+button.chart-card__trend { cursor: pointer; }
+span.chart-card__trend { min-width: 0; }
 .chart-card__trend::after { content: ''; position: absolute; inset: -4px 0; }
 
 .chart-card__trend--add {

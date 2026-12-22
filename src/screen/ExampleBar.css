@@ -1,0 +1,40 @@
+/* même hauteur que le dock : l'écran ne bouge pas en entrant ni en sortant */
+.example-bar {
+  flex: none;
+  min-height: 80px;
+  margin-top: auto;
+  padding: 12px 0 max(12px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.example-bar p { flex: 1; min-width: 0; margin: 0; font-size: 14px; line-height: 1.3; }
+
+.example-bar button {
+  flex: 0 1 auto;
+  max-width: 55%;
+  min-height: 56px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: var(--r-button);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform var(--dur-press) ease-out;
+}
+
+.example-bar button:active { transform: scale(var(--press-scale)); }
+
+.example-bar__intro { margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
+
+.add-panel .example-bar { margin-top: 0; }
+
+@media (max-height: 600px) {
+  .example-bar { min-height: 0; padding-block: 8px max(8px, env(safe-area-inset-bottom)); }
+  .example-bar button { min-height: 52px; }
+}

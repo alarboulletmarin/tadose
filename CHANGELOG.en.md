@@ -6,6 +6,7 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ### Added
 
+- Is your day empty? Tap “See an example” to try the curve: remove the 10 pm espresso and watch what is left at bedtime change, with nothing saved.
 - You can create your own drink with its name and dose, in mg per serving or from the label (mg per 100 ml): find it in Add a dose, under “Mine”, and make it a shortcut if you like.
 
 ### Changed
@@ -14,6 +15,8 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ### Fixed
 
+- If you leave tadose open overnight, it now moves to the new day at 6 am instead of staying on “Yesterday”.
+- With your phone on its side, the curve is back to a proper size: it sits on the left, your bedtime and intakes on the right.
 - In your overview, averages start on the day of your first intake, instead of counting the days before you used tadose.
 
 ## [0.1.4] - 2026-12-15

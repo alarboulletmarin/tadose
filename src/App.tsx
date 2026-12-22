@@ -8,6 +8,8 @@ import { bedtimeOn } from '@/engine/daily';
 import { formatTime } from '@/i18n/format';
 import { currentLang } from '@/i18n';
 import { DoseProvider, useDose } from '@/state/store';
+import { ExampleProvider } from '@/state/example';
+import { useSheetHistory } from '@/sheets/useSheetHistory';
 import { Launch, alreadyLaunched, markLaunched, type LaunchPhase } from '@/screen/Launch';
 import { Tour } from '@/screen/Tour';
 import { Screen } from '@/screen/Screen';
@@ -24,6 +26,8 @@ function Shell() {
     if (p === 3) markLaunched();
     setPhase(p);
   }, []);
+  // l'exemple compte comme une feuille pour le retour du téléphone
+  useSheetHistory(dose.example ? 1 : dose.sheets.length, dose.example ? dose.closeExample : dose.backSheet);
   const { intakes, sheetArg, settings, day } = dose;
   const render = useCallback(
     (id: SheetId) => {
@@ -44,14 +48,15 @@ function Shell() {
     <>
       {dose.ready && (
         <div inert={phase < 2} data-launch={phase === 3 ? undefined : phase === 0 ? 'wait' : 'enter'} style={{ display: 'contents' }}>
-          <Screen />
+          {/* deux arbres distincts : l'écran est remonté, un geste en cours s'arrête avec l'ancien */}
+          {dose.example ? <ExampleProvider><Screen /></ExampleProvider> : <Screen />}
           <FlyLayer />
           <Toaster />
           <SheetHost stack={dose.sheets} onBack={dose.backSheet} onCloseAll={dose.closeSheets} render={render} layout={layout} />
         </div>
       )}
       {phase < 3 && <Launch ready={dose.ready} onPhase={onPhase} />}
-      {dose.ready && phase === 3 && dose.tourStep !== null && dose.sheets.length === 0 && <Tour step={dose.tourStep} />}
+      {dose.ready && phase === 3 && dose.tourStep !== null && !dose.example && dose.sheets.length === 0 && <Tour step={dose.tourStep} />}
     </>
   );
 }

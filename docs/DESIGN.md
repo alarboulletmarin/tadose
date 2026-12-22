@@ -278,7 +278,8 @@ Au premier lancement, une visite guidée en 5 étapes. On peut la passer à tout
   3. toucher l'heure sur la courbe ;
   4. la ligne Coucher ;
   5. l'en-tête (jours, suivi, réglages).
-- Rien n'est posé par-dessus l'écran en dehors de la visite. Une fois la visite passée ou finie, la liste vide dit « Aucune prise ce jour. Touche une dose en bas pour commencer. »
+- Rien n'est posé par-dessus l'écran en dehors de la visite. Une fois la visite passée ou finie, la liste vide dit « Aucune prise ce jour. Touche une dose en bas pour commencer. » et propose « Voir un exemple » (pastille `--s2`), aussi présent à l'étape 1 en bouton à filet, tant qu'aujourd'hui est vide.
+- **Journée d'exemple** (SPEC §5.1) : même écran, sans élément posé par-dessus. Le titre dit « Exemple », la date devient « Rien n'est enregistré », et une barre de la hauteur du dock porte la phrase et le bouton accent. Aucune animation propre.
 - Tablette et desktop : mêmes étapes, zones mesurées dans le vrai code (`getBoundingClientRect`). Sur desktop, l'étape du dock vise le panneau d'ajout.
 
 ### 5.3 Feuilles
@@ -390,6 +391,7 @@ Au premier lancement, une visite guidée en 5 étapes. On peut la passer à tout
   1. retirer une prise de la liste ;
   2. passer le titre `Aujourd'hui` sur la ligne de date ;
   3. réduire la carte du graphique jusqu'à 260 px au minimum.
+- Téléphone couché (paysage, 500 px de haut au plus) : deux colonnes. La carte du graphique prend la hauteur à gauche ; à droite, 42 % de la largeur et 320 px au plus, la rangée Coucher (48 px) et les prises.
 - À valider en 320 × 568, 375 × 667, 390 × 844, 430 × 932, 820 × 1180 et 1440 × 900.
 
 ## 8. Mouvement

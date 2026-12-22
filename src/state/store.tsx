@@ -1,17 +1,25 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { doseDayOf } from '@/engine/daily';
+import { dayBounds, doseDayOf } from '@/engine/daily';
 import { loadState, saveDrinks, saveIntakes, saveSettings } from '@/storage/repository';
 import { DEFAULT_SETTINGS, type CustomDrink, type Intake, type Settings } from '@/storage/types';
 import { setLanguage } from '@/i18n';
 import { applyTheme } from '@/lib/theme';
 import type { SheetId } from '@/sheets/sheetStack';
 import { freeShortcut, restoreShortcuts } from '@/sheets/ui/logic';
+import { dismissAll } from '@/toast';
+import { setDraft } from './addDraft';
 import { stepDay } from './dayModel';
 
 /** Paramètre de la feuille au sommet : id de prise (edit), emplacement de raccourci (fav), id de boisson (drink)… */
 export type SheetArg = string | number | null;
 
-type Ctx = {
+export type Ctx = {
+  /** Journée d'exemple ouverte (SPEC §5.1) ; ses prises viennent d'ExampleProvider. */
+  example: boolean;
+  /** Aujourd'hui est affiché et sans prise. */
+  canExample: boolean;
+  openExample: () => void;
+  closeExample: () => void;
   selectedIntakeId: string | null;
   selectIntake: (id: string | null) => void;
   restoreIntakes: (intakes: Intake[]) => void;
@@ -49,7 +57,7 @@ type Ctx = {
   closeSheets: () => void;
 };
 
-const DoseContext = createContext<Ctx | null>(null);
+export const DoseContext = createContext<Ctx | null>(null);
 
 export function useDose(): Ctx {
   const ctx = useContext(DoseContext);
@@ -114,11 +122,28 @@ export function DoseProvider({ children }: { children: ReactNode }) {
   const today = doseDayOf(now).getTime();
   const lastToday = useRef(today);
   useEffect(() => {
-    if (lastToday.current !== today) {
-      setDay((d) => (d.getTime() === lastToday.current ? new Date(today) : d));
-      lastToday.current = today;
-    }
+    // lue avant d'être changée : React peut n'appeler la fonction de setDay qu'au rendu suivant
+    const previous = lastToday.current;
+    if (previous === today) return;
+    lastToday.current = today;
+    setDay((d) => (d.getTime() === previous ? new Date(today) : d));
   }, [today]);
+
+  // l'exemple n'existe que sur une journée vide : une vraie prise le ferme pour de bon
+  const [example, setExample] = useState(false);
+  const { from, to } = dayBounds(new Date(today));
+  const todayEmpty = !intakes.some((i) => i.takenAt >= from && i.takenAt < to);
+  if (example && !todayEmpty) setExample(false);
+  const canExample = todayEmpty && day.getTime() === today;
+  // rien ne passe d'un côté à l'autre : ni heure ou boisson choisie, ni geste, ni « Annuler » en attente
+  const toggleExample = useCallback((on: boolean) => {
+    dismissAll();
+    setDraft({ at: null, drinkId: null, drag: null, fresh: null });
+    selectIntake(null);
+    setExample(on);
+  }, []);
+  const openExample = useCallback(() => toggleExample(true), [toggleExample]);
+  const closeExample = useCallback(() => toggleExample(false), [toggleExample]);
 
   // une écriture qui échoue = les données ne seront pas conservées (bandeau)
   const keepFlag = useCallback((ok: boolean) => { if (!ok) setPersistent(false); }, []);
@@ -143,6 +168,10 @@ export function DoseProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Ctx>(
     () => ({
+      example,
+      canExample,
+      openExample,
+      closeExample,
       selectedIntakeId,
       selectIntake,
       restoreIntakes: (restored) => commitIntakes([...intakesRef.current.filter((i) => !restored.some((r) => r.id === i.id)), ...restored]),
@@ -221,7 +250,7 @@ export function DoseProvider({ children }: { children: ReactNode }) {
       backSheet: () => setSheets((s) => s.slice(0, -1)),
       closeSheets: () => setSheets([]),
     }),
-    [selectedIntakeId, tourStep, ready, persistent, settings, intakes, drinks, now, day, sheets, sheetArg, commitIntakes, commitDrinks, commitSettings],
+    [example, canExample, openExample, closeExample, selectedIntakeId, tourStep, ready, persistent, settings, intakes, drinks, now, day, sheets, sheetArg, commitIntakes, commitDrinks, commitSettings],
   );
 
   return <DoseContext.Provider value={value}>{children}</DoseContext.Provider>;
