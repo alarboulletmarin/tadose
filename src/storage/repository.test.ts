@@ -1,5 +1,5 @@
 import { get, set } from 'idb-keyval';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DRINKS_KEY, INTAKES_KEY, SETTINGS_KEY, loadState, saveDrinks, saveIntakes, saveSettings } from './repository';
 import { DEFAULT_SETTINGS } from './types';
 
@@ -46,5 +46,43 @@ describe('repository', () => {
     vi.mocked(set).mockRejectedValue(new Error('quota'));
     expect(await saveIntakes([])).toBe(false);
     expect(await saveSettings(DEFAULT_SETTINGS)).toBe(false);
+  });
+});
+
+describe('persistent storage', () => {
+  const intakes = [{ id: 'a', drinkId: 'esp', name: 'Espresso', mg: 65, takenAt: 1 }];
+  const setup = async (persisted: boolean, persist = vi.fn(async () => true)) => {
+    vi.resetModules();
+    vi.stubGlobal('navigator', { storage: { persisted: async () => persisted, persist } });
+    return { persist, repo: await import('./repository') };
+  };
+  const settle = () => new Promise((r) => setTimeout(r));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('asks once, after the first saved intake', async () => {
+    const { persist, repo } = await setup(false);
+    await repo.saveIntakes([]);
+    await settle();
+    expect(persist).not.toHaveBeenCalled();
+    await repo.saveIntakes(intakes);
+    await repo.saveIntakes(intakes);
+    await settle();
+    expect(persist).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not ask when already granted', async () => {
+    const { persist, repo } = await setup(true);
+    await repo.saveIntakes(intakes);
+    await settle();
+    expect(persist).not.toHaveBeenCalled();
+  });
+
+  it('saves all the same when the request fails or the API is missing', async () => {
+    const { repo } = await setup(false, vi.fn(() => Promise.reject(new Error('no'))));
+    expect(await repo.saveIntakes(intakes)).toBe(true);
+    vi.resetModules();
+    vi.stubGlobal('navigator', {});
+    expect(await (await import('./repository')).saveIntakes(intakes)).toBe(true);
+    await settle();
   });
 });

@@ -44,7 +44,8 @@ export function StatsSheet() {
     [days, intakes, settings.bedtime, settings.halfLifeH, todayMs],
   );
   const past = stats.filter((s): s is DayStat => s !== null);
-  const sum = summarize(past, now, BED_THRESHOLD_MG);
+  const sum = summarize(past, now, BED_THRESHOLD_MG, intakes.length ? intakes.reduce((min, i) => Math.min(min, i.takenAt), Infinity) : null);
+  const none = sum.days === 0; // période d'avant la première prise : pas de faux 0 mg
 
   const dayFmt = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' });
   const label = (d: Date) => cap(dayFmt.format(d));
@@ -134,10 +135,10 @@ export function StatsSheet() {
     </div>
 
     <div className="stats__tiles">
-      <div><span>{t('stats.avgDay')}</span><strong>{sum.avgMg} {t('read.unit')}</strong><span>{t('stats.daysCounted', { n: sum.days })}</span></div>
-      <div><span>{t('stats.avgBed')}</span><strong>{t('bed.value', { mg: sum.avgBedMg })}</strong><span>{t(bedHigh ? 'bed.zone.high' : 'bed.zone.low')}</span></div>
+      <div><span>{t('stats.avgDay')}</span><strong>{none ? '—' : <>{sum.avgMg} {t('read.unit')}</>}</strong><span>{t('stats.daysCounted', { n: sum.days })}</span></div>
+      <div><span>{t('stats.avgBed')}</span><strong>{none ? '—' : t('bed.value', { mg: sum.avgBedMg })}</strong><span>{none ? t('stats.daysCounted', { n: 0 }) : t(bedHigh ? 'bed.zone.high' : 'bed.zone.low')}</span></div>
       <div><span>{t('stats.avgLast')}</span><strong>{lastTime}</strong><span>{t('stats.avgLastSub')}</span></div>
-      <div><span>{t('stats.nights')}</span><strong>{t('stats.nightsValue', { n: sum.nightsAbove, total: sum.days })}</strong><span>{t('stats.nightsSub')}</span></div>
+      <div><span>{t('stats.nights')}</span><strong>{none ? '—' : t('stats.nightsValue', { n: sum.nightsAbove, total: sum.days })}</strong><span>{t('stats.nightsSub')}</span></div>
     </div>
     <p className="stats__note">{t('stats.note')}</p>
   </>;
