@@ -16,10 +16,19 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 - Ta journée est vide ? Touche « Voir un exemple » pour essayer la courbe : retire l'espresso de 22h et regarde ce qui reste au coucher, sans rien enregistrer.
 
+### Amélioré
+
+- tadose demande à ton navigateur de garder tes prises, pour qu'il ne les efface pas de lui-même.
+
 ### Corrigé
 
 - Si tu laisses tadose ouverte pendant la nuit, elle passe bien au nouveau jour à 6h au lieu de rester sur « Hier ».
 - Téléphone couché, la courbe retrouve sa taille : elle est à gauche, ton coucher et tes prises à droite.
+- Dans le suivi, tes moyennes commencent au jour de ta première prise, au lieu de compter les jours où tu n'utilisais pas encore tadose.
+
+### Interne
+
+- Titre et description de la page plus parlants pour les moteurs de recherche.
 
 ## [0.1.4] - 2026-12-15
 

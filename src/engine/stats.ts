@@ -38,10 +38,11 @@ const clockMinSince6 = (t: number) => {
   return (d.getHours() * 60 + d.getMinutes() - 360 + 1440) % 1440;
 };
 
-/** Moyennes sur les jours passés (aujourd'hui compris) seulement. */
-export function summarize(stats: readonly DayStat[], now: number, thresholdMg: number): StatsSummary {
+/** Moyennes sur les jours passés (aujourd'hui compris), à partir du jour de la première prise `firstAt` (null : aucune). */
+export function summarize(stats: readonly DayStat[], now: number, thresholdMg: number, firstAt: number | null): StatsSummary {
   const today = doseDayOf(now).getTime();
-  const past = stats.filter((s) => s.day.getTime() <= today);
+  const first = firstAt === null ? Infinity : doseDayOf(firstAt).getTime();
+  const past = stats.filter((s) => s.day.getTime() >= first && s.day.getTime() <= today);
   const n = past.length || 1;
   const drank = past.filter((s) => s.lastAt !== null);
   const lastMin = drank.reduce((sum, s) => sum + clockMinSince6(s.lastAt!), 0) / (drank.length || 1);
