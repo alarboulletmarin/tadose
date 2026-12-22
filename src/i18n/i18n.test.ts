@@ -53,7 +53,16 @@ describe('import toast', () => {
     ['en', 1, 1, '1 added · 1 skipped'],
     ['en', 1000, 2, '1,000 added · 2 skipped'],
   ])('%s: %i added, %i skipped', (lng, added, skipped, text) => {
-    expect(i18n.getFixedT(lng)('toast.imported', { added, skipped })).toBe(text);
+    expect(i18n.getFixedT(lng)('toast.imported', { added, skipped, drinks: 0 })).toBe(text);
+  });
+
+  it.each([
+    ['fr', 0, 0, 1, '0 prise ajoutée · 1 boisson'],
+    ['fr', 3, 9, 2, '3 ajoutées · 9 déjà là · 2 boissons'],
+    ['en', 0, 0, 1, '0 intakes added · 1 drink'],
+    ['en', 3, 9, 2, '3 added · 9 skipped · 2 drinks'],
+  ])('%s: %i added, %i skipped, %i drinks', (lng, added, skipped, drinks, text) => {
+    expect(i18n.getFixedT(lng)('toast.imported', { added, skipped, drinks })).toBe(text);
   });
 });
 

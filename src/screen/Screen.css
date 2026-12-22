@@ -69,3 +69,24 @@
 @media (max-height: 740px) {
   .screen__summary > .recent { margin-top: 0; }
 }
+
+/* téléphone couché : la hauteur manque, pas la largeur. La courbe à gauche, le coucher et les prises à droite */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .screen__main { flex-direction: row; gap: 12px; }
+  .screen__main > .chart-card { flex: 1 1 0; min-width: 0; }
+  .screen__summary { display: flex; flex: 0 0 min(42%, 320px); min-width: 0; justify-content: space-between; align-items: stretch; gap: 6px; }
+  /* le texte du coucher passe à la ligne plutôt que d'être coupé : sa largeur varie d'un appareil à l'autre */
+  .screen__summary .bed-row { height: auto; min-height: 48px; padding-block: 4px; gap: 10px; flex-wrap: nowrap; }
+  .screen__summary .bed-row__title { font-size: 15px; }
+  .screen__summary .bed-row__title, .screen__summary .bed-row__zone { white-space: normal; line-height: 1.2; }
+  .screen .chart-card__read { height: 44px; min-height: 0; padding-top: 0; }
+  .screen .chart-card__mg { font-size: 34px; }
+  .screen .chart-card__trend { min-width: 0; }
+  /* le bandeau d'heure flotte au-dessus de la liste, pas de la courbe */
+  .screen .dock__band { left: auto; right: 16px; transform: none; }
+}
+/* petit téléphone couché : le coucher perd ses icônes, le texte garde la place */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 799px) {
+  .screen__summary .bed-row { padding: 4px 12px; gap: 8px; }
+  .screen__summary .bed-row__icon, .screen__summary .bed-row__chevron { display: none; }
+}

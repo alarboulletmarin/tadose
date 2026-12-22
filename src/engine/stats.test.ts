@@ -47,7 +47,8 @@ describe('summarize', () => {
     stat(d(12, 4), 100, 30, at(12, 4, 8)),
     stat(d(12, 5), 999, 999, at(12, 5, 20)), // à venir : ignoré
   ];
-  const s = summarize(week, now, 100);
+  const first = at(11, 1, 8);
+  const s = summarize(week, now, 100, first);
   it('ne compte que les jours passés', () => expect(s.days).toBe(4));
   it('moyennes arrondies', () => {
     expect(s.avgMg).toBe(175);
@@ -57,21 +58,30 @@ describe('summarize', () => {
     // 12 h, 10 h, 2 h après 06:00 → 8 h → 480 min
     expect(s.avgLastMin).toBe(480);
     const odd = [stat(d(12, 3), 0, 0, at(12, 3, 6, 20)), stat(d(12, 4), 0, 0, at(12, 4, 6, 0))];
-    expect(summarize(odd, now, 100).avgLastMin).toBe(15); // 10 min → 15
+    expect(summarize(odd, now, 100, first).avgLastMin).toBe(15); // 10 min → 15
   });
   it('heure moyenne en heure d’horloge, aussi les jours de changement d’heure', () => {
     for (const [m, day] of [[3, 28], [10, 24]] as const) {
       const one = [stat(d(m, day), 0, 0, at(m, day + 1, 4, 0))];
-      expect(summarize(one, at(m, day + 2, 12), 100).avgLastMin).toBe(22 * 60); // 04:00 = 22 h après 06:00
+      expect(summarize(one, at(m, day + 2, 12), 100, at(1, 1, 8)).avgLastMin).toBe(22 * 60); // 04:00 = 22 h après 06:00
     }
   });
   it('nuits à 100 mg ou plus, sur la valeur arrondie', () => expect(s.nightsAbove).toBe(2));
   it('sans aucun jour ni boisson', () => {
-    expect(summarize([], now, 100)).toEqual({ days: 0, avgMg: 0, avgBedMg: 0, avgLastMin: null, nightsAbove: 0 });
-    expect(summarize([stat(d(12, 4), 0, 0, null)], now, 100).avgLastMin).toBeNull();
+    expect(summarize([], now, 100, null)).toEqual({ days: 0, avgMg: 0, avgBedMg: 0, avgLastMin: null, nightsAbove: 0 });
+    expect(summarize([stat(d(12, 4), 0, 0, null)], now, 100, first).avgLastMin).toBeNull();
+  });
+  it('compte à partir du jour de la première prise', () => {
+    expect(summarize(week, now, 100, at(12, 3, 16))).toMatchObject({ days: 2, avgMg: 250, avgBedMg: 65, nightsAbove: 1 });
+    expect(summarize(week, now, 100, at(12, 4, 3)).days).toBe(2); // 03:00 : encore la journée du 3
+    expect(summarize(week, now, 100, at(12, 4, 8))).toMatchObject({ days: 1, avgMg: 100 });
+  });
+  it('aucun jour compté avant la première prise, ou sans prise', () => {
+    expect(summarize(week, now, 100, at(12, 5, 8))).toMatchObject({ days: 0, avgMg: 0, avgLastMin: null });
+    expect(summarize(week, now, 100, null).days).toBe(0);
   });
   it('avant 06:00, la veille est encore « aujourd’hui »', () => {
-    expect(summarize(week, at(12, 4, 3), 100).days).toBe(3);
+    expect(summarize(week, at(12, 4, 3), 100, first).days).toBe(3);
   });
 });
 

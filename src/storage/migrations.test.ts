@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { migrate, normalizeSettings } from './migrations';
 import { DEFAULT_SETTINGS } from './types';
 
-const empty = { settings: DEFAULT_SETTINGS, intakes: [] };
+const empty = { settings: DEFAULT_SETTINGS, intakes: [], drinks: [] };
 
 describe('migrate', () => {
   it('defaults the tour to unseen and preserves only boolean completion', () => {
@@ -46,5 +46,28 @@ describe('migrate', () => {
 
   it('does not hand out the default shortcuts array itself', () => {
     expect(normalizeSettings(null).shortcuts).not.toBe(DEFAULT_SETTINGS.shortcuts);
+  });
+});
+
+describe('custom drinks', () => {
+  const mine = { id: 'm1', name: 'Mon café', mg: 80 };
+  const canned = { id: 'm2', name: 'Canette', mg: 106, mgPer100: 32, volumeMl: 330 };
+
+  it('keeps readable drinks and drops the broken ones, doubles and catalogue ids', () => {
+    const raw = [mine, canned, null, { ...mine, id: '' }, { ...mine, id: 'x', mg: NaN }, { ...mine, mg: 5 }, { ...mine, id: 'esp' }, { ...mine, id: 'perso' }];
+    expect(migrate({ drinks: raw }).drinks).toEqual([mine, canned]);
+    expect(migrate({ drinks: 'x' }).drinks).toEqual([]);
+  });
+
+  it('clamps the dose, cleans the name and drops an unusable volume', () => {
+    const [d] = migrate({ drinks: [{ id: 'a', name: ` ${'x'.repeat(50)}`, mg: 900.4, mgPer100: 32, volumeMl: 0, extra: 1 }] }).drinks;
+    expect(d).toEqual({ id: 'a', name: 'x'.repeat(40), mg: 500 });
+    expect(migrate({ drinks: [{ id: 'a', name: 3, mg: -4 }] }).drinks).toEqual([{ id: 'a', name: '', mg: 0 }]);
+  });
+
+  it('accepts a custom shortcut only while its drink exists', () => {
+    const settings = { shortcuts: ['m1', 'dbl', 'noi'] };
+    expect(migrate({ settings, drinks: [mine] }).settings.shortcuts).toEqual(['m1', 'dbl', 'noi']);
+    expect(migrate({ settings, drinks: [] }).settings.shortcuts).toEqual(DEFAULT_SETTINGS.shortcuts);
   });
 });

@@ -8,7 +8,7 @@ import { MORPH_MS, useAnimatedValues } from '@/chart/useAnimatedValues';
 import { Info, Plus, Pencil, Trash, TrendUp, TrendDown, Peak, Rest } from '@/ui/icons';
 import { Bubble, DragFollower, NowTag, ExploreMarks, Scrubber } from '@/chart/Explore';
 import { exploreBounds, pickBounds } from '@/chart/pick';
-import { drinkName, getBeverage } from '@/data/beverages';
+import { drinkName, findDrink } from '@/data/beverages';
 import { amountAt, trendAt } from '@/engine/model';
 import { simulate } from '@/engine/series';
 import { useDose } from '@/state/store';
@@ -100,7 +100,7 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
 
   // aperçu : la boisson glissée, sinon celle choisie dans Ajouter
   const tried = drag ? { id: drag.drinkId, at: drag.at } : adding && drinkId ? { id: drinkId, at: at ?? now } : null;
-  const drink = tried ? getBeverage(tried.id) : undefined;
+  const drink = tried ? findDrink(tried.id, dose.drinks) : undefined;
   const sim =
     drink && tried && tried.at !== null
       ? simulate(intakes, { mg: drink.mg, takenAt: tried.at }, model.bedAt, params, cols)
@@ -114,7 +114,7 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
     ? t('chart.hint.markTouch')
     : drag
       ? drag.at !== null
-        ? t('chart.hint.drop', { drink: drinkName(drag.drinkId, t), time: formatTime(drag.at, lang) })
+        ? t('chart.hint.drop', { drink: drinkName(drag.drinkId, dose.drinks, t), time: formatTime(drag.at, lang) })
         : t('chart.hint.drag')
       : sim
         ? t('chart.hint.pick')
@@ -129,9 +129,16 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
         </p>
         {selected && selectedParams ? (
           <div className="chart-card__actions" data-mark-actions>
-            <button type="button" className="round-button" aria-label={t('mark.edit', selectedParams)} onClick={() => dose.openSheet('edit', selected.id)}><span className="round-button__disc"><Pencil /></span></button>
+            {!dose.example && <button type="button" className="round-button" aria-label={t('mark.edit', selectedParams)} onClick={() => dose.openSheet('edit', selected.id)}><span className="round-button__disc"><Pencil /></span></button>}
             <button type="button" className="round-button" aria-label={t('mark.delete', selectedParams)} onClick={() => remove([selected.id])}><span className="round-button__disc"><Trash /></span></button>
           </div>
+        ) : dose.example ? (
+          <span className="chart-card__trend">
+            <span className="chart-card__trend-label">
+              <span className="chart-card__glyph" aria-hidden="true"><trend.Glyph /></span>
+              {t(trend.key)}
+            </span>
+          </span>
         ) : picked === null || desktop ? (
           // desktop : le panneau d'ajout reprend l'heure explorée, pas de « Ajouter à » ici
           <button type="button" className="chart-card__trend" onClick={onLearn}>
@@ -150,9 +157,9 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
       </div>
       <div className="chart-card__caption">
         <span className="chart-card__caption-text">{selected && <Pictogram id={selected.drinkId} size={14} />}<span>{caption}</span></span>
-        {(selected || !model.isToday || picked !== null) && (
+        {(selected || (!model.isToday && !dose.example) || picked !== null) && (
           <button type="button" className="text-action text-action--small" data-mark-actions onClick={selected ? () => dose.selectIntake(null) : onNow}>
-            {t(selected ? 'read.close' : 'read.now')}
+            {t(selected ? 'read.close' : dose.example ? 'example.bed' : 'read.now')}
           </button>
         )}
       </div>
@@ -213,7 +220,7 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
           <Axis />
         </div>
       </div>
-      <p className="chart-card__hint">{selected ? <><span className="chart-card__mark-touch">{hint}</span><span className="chart-card__mark-keys">{t('chart.hint.markKeys')}</span></> : hint}</p>
+      <p className="chart-card__hint">{selected ? <><span className="chart-card__mark-touch">{hint}</span><span className="chart-card__mark-keys">{t(dose.example ? 'example.markKeys' : 'chart.hint.markKeys')}</span></> : hint}</p>
       {drag && <DragFollower drinkId={drag.drinkId} x={drag.x} y={drag.y} />}
     </section>
   );

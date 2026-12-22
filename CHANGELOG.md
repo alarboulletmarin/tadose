@@ -12,6 +12,28 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-22
+
+### Nouveau
+
+- Ta journée est vide ? Touche « Voir un exemple » pour essayer la courbe : retire l'espresso de 22h et regarde ce qui reste au coucher, sans rien enregistrer.
+- Tu peux créer ta boisson avec son nom et sa dose, en mg par portion ou d'après l'étiquette (mg pour 100 ml) : elle t'attend dans Ajouter, sous « Perso », et peut devenir un raccourci.
+
+### Amélioré
+
+- tadose demande à ton navigateur de garder tes prises, pour qu'il ne les efface pas de lui-même.
+
+### Corrigé
+
+- Si tu laisses tadose ouverte pendant la nuit, elle passe bien au nouveau jour à 6h au lieu de rester sur « Hier ».
+- Téléphone couché, la courbe retrouve sa taille : elle est à gauche, ton coucher et tes prises à droite.
+- Dans le suivi, tes moyennes commencent au jour de ta première prise, sans compter les jours d'avant.
+
+### Interne
+
+- Titre et description de la page plus parlants pour les moteurs de recherche.
+- L'export passe au `format: 2`, avec les boissons perso ; les fichiers au format 1 s'importent toujours.
+
 ## [0.1.4] - 2026-12-15
 
 ### Nouveau

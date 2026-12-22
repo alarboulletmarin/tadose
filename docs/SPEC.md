@@ -13,7 +13,7 @@ Spécification fonctionnelle de la v1.0. Elle se lit avec **DESIGN.md** (l'appar
 - Les données restent sur l'appareil. Export et import en JSON. L'image « Partager ma journée » est faite sur l'appareil et ne part que par le choix de la personne.
 - FR et EN. Thème Auto, Clair ou Sombre.
 - Soutien facultatif via Ko-fi (`https://ko-fi.com/andrealarboulletmarin`), jamais en interruption.
-- **Hors périmètre v1** : notifications, gamification (séries, badges de réussite), objectifs, synchronisation, intégration santé, widgets, boissons personnalisées.
+- **Hors périmètre v1** : notifications, gamification (séries, badges de réussite), objectifs, synchronisation, intégration santé, widgets. Les **boissons personnalisées** (« Ma boisson »), d'abord écartées, sont dans l'app (§6).
 
 ## 2. Stack et conventions
 
@@ -54,7 +54,7 @@ src/
 ```ts
 type Intake = {
   id: string;          // uuid
-  drinkId: string;     // 'esp', 'dbl', … (DESIGN.md §6)
+  drinkId: string;     // 'esp', 'dbl', … (DESIGN.md §6), ou l'id d'une boisson perso
   name: string;        // copié au moment de la prise
   mg: number;          // copié au moment de la prise
   takenAt: number;     // epoch ms
@@ -65,17 +65,28 @@ type Settings = {
   bedtime: string;                         // 'HH:MM', de 12:00 à 11:30 le lendemain, par pas de 30 min
   theme: 'auto' | 'light' | 'dark';
   lang: 'auto' | 'fr' | 'en';
-  shortcuts: [string, string, string];     // drinkId, sans doublon
+  shortcuts: [string, string, string];     // drinkId (catalogue ou boisson perso), sans doublon
+};
+
+type CustomDrink = {
+  id: string;          // uuid
+  name: string;        // 1 à 40 caractères
+  mg: number;          // dose d'une portion, entier de 0 à 500
+  mgPer100?: number;   // avec volumeMl (1 à 2000) : saisie en mg/100 ml × volume, gardée pour la modifier
+  volumeMl?: number;
 };
 
 type ExportFile = {
   app: 'dose';
-  format: 1;
+  format: 2;           // 1 : fichiers d'avant les boissons perso, toujours lus
   exportedAt: string;   // ISO 8601
   settings: Settings;
   intakes: Intake[];
+  drinks: CustomDrink[];
 };
 ```
+
+Les boissons perso sont gardées à part (clé `dose:v1:drinks`). Une prise copie leur nom et leur dose : les modifier ou les supprimer ne change jamais une prise passée. Un raccourci perso n'est valide que si sa boisson existe.
 
 Le prototype exporte `entries: [{ drink, name, mg, at }]`, où `at` est une heure relative au jour affiché. L'app réelle utilise `intakes` et `takenAt` en epoch ms.
 
@@ -91,12 +102,25 @@ Voir DESIGN.md §5.2. Un seul écran, sans scroll. Il comprend :
 
 Sur desktop, s'ajoutent le panneau d'ajout permanent et un footer.
 
+### 5.1 Journée d'exemple
+
+Quand aujourd'hui n'a aucune prise, « Voir un exemple » ouvre une journée type : espresso à 8h, double à 10h30, espresso à 22h. Le bouton est dans la liste vide et à l'étape 1 de la visite. Il n'existe ni sur une journée qui a des prises, ni sur un jour passé.
+
+- **À part** : l'exemple vit en mémoire. Rien n'est enregistré, et l'export, le Journal et le suivi ne le voient jamais. Si une vraie prise apparaît aujourd'hui, il se ferme.
+- **Marqué** : le titre de l'écran devient « Exemple » (« Example ») tant qu'il est ouvert, à la place du jour. Une croix remplace les boutons de l'en-tête.
+- **Réglages fixes** : coucher à 23h00 et demi-vie de 5 h, quels que soient ceux de la personne. La lecture se fait au coucher, sans trait « Maintenant » : environ 90 mg estimés, 32 mg sans l'espresso de 22h.
+- **Gestes** : explorer la courbe, sélectionner, déplacer ou supprimer une prise. Pas d'ajout, pas de modification, aucune feuille. Toucher une ligne de la liste sélectionne son repère.
+- **À la place du dock** (et du panneau d'ajout sur desktop) : le reste estimé au coucher, et `Retirer l'espresso de 22h00`, qui devient `Le remettre`.
+- **Sortie** : la croix, Échap (qui désélectionne d'abord une prise) ou le retour du téléphone (§8.4). On retrouve sa vraie journée, même au milieu d'un geste : ni l'heure choisie, ni un toast `Annuler` ne passent d'un côté à l'autre. Ouvert depuis la visite, l'exemple y ramène, à l'étape 1.
+
 ## 6. Interactions
 
 | Action | Geste | Résultat |
 |---|---|---|
 | Ajout rapide | Toucher un raccourci | Prise ajoutée maintenant, ou à l'heure choisie sur la courbe. Les pixels du pictogramme volent jusqu'à la zone que la prise ajoute sous la courbe (DESIGN §8.2), la courbe se transforme puis son grain frissonne et se fige, et un toast `Espresso ajouté · Annuler` reste 5 s. Pas de vol au clavier ni en mouvement réduit. |
 | Autre boisson | Bouton **+** | Feuille Ajouter : catégories, grille de boissons, heure ±15 min, impact au coucher. La courbe montre l'aperçu en pointillés. |
+| Créer une boisson | Ajouter, puis `Perso`, puis `Créer ma boisson` ; ou Réglages, puis Mes boissons | Feuille Ma boisson : un nom, puis la caféine **par portion** (mg) ou **pour 100 ml** (mg/100 ml × volume bu), dans les bornes de SCIENCE §7 (0 à 500 mg par portion, 1 à 2000 ml ; virgule ou point). La dose calculée s'affiche pendant la saisie, arrondie au mg. Le bouton reste inactif sans nom ou hors bornes. Au retour dans Ajouter, la boisson est cochée et l'heure choisie est gardée. Elle se choisit, se glisse sur la courbe et devient un raccourci comme une boisson du catalogue, avec le pictogramme `perso`. |
+| Modifier ou supprimer une boisson | Réglages, puis Mes boissons | Les prises passées gardent leur nom et leur dose ; un raccourci suit la nouvelle version. Supprimée, elle laisse son raccourci à la première boisson par défaut encore libre (Espresso, Double espresso, Thé noir). Toast `Mon café supprimé · Annuler` : Annuler remet la boisson et son raccourci. |
 | Ajouter à une heure | Toucher ou glisser sur la courbe, puis `+ Ajouter à 17h30`, + ou un raccourci. Sur desktop, pas de `+ Ajouter à` : le panneau d'ajout reprend l'heure, on y choisit la boisson | L'heure est **gardée et visible** sur la courbe (trait pointillé accent et bulle) tant que l'ajout est ouvert |
 | Glisser-déposer | Maintenir un raccourci ou une boisson, la glisser sur la courbe, puis lâcher | Pendant le geste, le pictogramme suit le doigt et la bulle affiche `17h30 · +12 mg au coucher`. La prise est ajoutée à l'heure du lâcher, passée ou future (comme `+ Ajouter à 22h00`). Fonctionne au doigt, avec les Pointer Events. |
 | Sélectionner une prise | Toucher son repère | L'en-tête de la carte passe en mode prise : pictogramme, nom, heure, reste au coucher. Il propose aussi Modifier et Supprimer. |
@@ -122,6 +146,7 @@ Sur desktop, s'ajoutent le panneau d'ajout permanent et un footer.
 | Prise sélectionnée | Échap | Désélectionner |
 | Desktop, boisson choisie ou heure explorée | Échap | Revenir à la lecture : aucune boisson, heure actuelle (comme `Annuler` du panneau) |
 | Feuille | Échap | Retour, ou fermeture |
+| Journée d'exemple | Échap | Désélectionner, sinon quitter l'exemple |
 
 ## 7. Comprendre
 
@@ -149,21 +174,22 @@ Tous les textes viennent de SCIENCE.md, puis de l'i18n.
   - la caféine au coucher, prises de la veille comprises ;
   - l'heure de la dernière boisson.
 - **Toucher un jour** affiche son détail. `Voir ce jour` ferme la feuille et affiche ce jour sur l'écran principal. Les prises y restent modifiables.
-- **Tuiles** sur les jours de la période qui sont passés :
+- **Tuiles** sur les jours de la période qui sont passés, à partir du jour de la première prise enregistrée (« — » si la période est antérieure) :
   - mg par jour en moyenne ;
   - caféine au coucher en moyenne, et sa zone ;
   - heure moyenne de la dernière boisson ;
   - nombre de nuits à 100 mg ou plus au coucher, « sur » le nombre de jours.
 - **Ton** : aucun score, aucune série, aucune couleur de réussite ou d'échec. Le 400 mg est un trait de repère, pas une cible.
 - Accessibilité : chaque barre ou case est un bouton nommé (« Mar. 1 déc., 180 mg, 61 mg au coucher »). Le graphique de la semaine a aussi un résumé textuel.
-- Le prototype génère les jours antérieurs à hier pour la démonstration. L'app réelle n'affiche que les vraies données, et un jour sans donnée est vide.
+- Le prototype génère les jours antérieurs à hier pour la démonstration. L'app réelle n'affiche que les vraies données, et un jour sans donnée est vide. La journée d'exemple (§5.1) n'y entre jamais.
 
 ## 8. Feuilles
 
 ### 8.1 Pile de navigation
 
 - Ouvrir une feuille depuis une autre l'empile. C'est le cas de :
-  - Réglages vers Sources, Mentions ou Raccourci ;
+  - Réglages vers Sources, Mentions, Raccourci ou Ma boisson ;
+  - Ajouter vers Ma boisson ;
   - Mentions vers Sources ;
   - Journal vers Modifier ;
   - Comprendre vers Sources.
@@ -188,6 +214,7 @@ Tous les textes viennent de SCIENCE.md, puis de l'i18n.
 - À l'ouverture de la première feuille, on ajoute une entrée d'historique : `history.pushState({ doseSheet: 1 }, '')`.
 - `popstate` dépile la feuille ou la ferme. Si une feuille reste ouverte, on ajoute à nouveau une entrée.
 - Une fermeture par l'interface consomme l'entrée avec `history.back()`.
+- La journée d'exemple (§5.1) compte comme une feuille : le retour la quitte.
 - Ce comportement est actif seulement en `display-mode: standalone`. Dans un onglet, le retour garde son sens de navigateur.
 
 ### 8.4 bis Performance des gestes
@@ -206,7 +233,9 @@ Tous les textes viennent de SCIENCE.md, puis de l'i18n.
 
 | État | Comportement |
 |---|---|
-| Premier lancement | Visite guidée en 5 étapes (DESIGN §5.2 bis), que l'on peut passer à tout moment. Elle n'est montrée qu'une fois : `tourDone` est stocké. On la relance depuis Réglages, puis « Revoir la prise en main ». Accessibilité : la carte est un `role="dialog"` qui prend le focus. Échap passe la visite, ← et → changent d'étape. |
+| Premier lancement | Visite guidée en 5 étapes (DESIGN §5.2 bis), que l'on peut passer à tout moment. Elle n'est montrée qu'une fois : `tourDone` est stocké. On la relance depuis Réglages, puis « Revoir la prise en main ». Accessibilité : la carte est un `role="dialog"` qui prend le focus. Échap passe la visite, ← et → changent d'étape. Si aujourd'hui est vide, l'étape 1 propose « Voir un exemple » (§5.1). |
+| Aujourd'hui sans prise | La liste dit « Aucune prise ce jour. Touche une dose en bas pour commencer. » (« Aucune prise ce jour. » si la place manque) et propose « Voir un exemple » (§5.1) |
+| Journée d'exemple | §5.1 |
 | Résidu de la veille | La courbe décroissante s'affiche et la lecture montre ce résidu |
 | Tendance | `▲ En hausse`, `▼ En baisse`, `Au repos` (< 1 mg) : texte et glyphe |
 | Heure explorée | La lecture affiche l'estimation à cette heure, avec `+ Ajouter à 17h30` (mobile et tablette) et `Maintenant` |
@@ -229,7 +258,7 @@ Pile façon Sonner (DESIGN §5.4) : 3 toasts visibles au plus, dépliables, chac
 |---|---|---|---|
 | Ajout | `Espresso ajouté` ou `Espresso ajouté à 17h30`. La même boisson ajoutée encore pendant que son toast est devant : `Espresso ajouté · ×3`, minuteur relancé. | Annuler (retire toutes les prises du toast) | 5 s |
 | Suppression | `Espresso supprimé`, `3 prises supprimées` | Annuler | 6 s |
-| Import | `12 prises ajoutées`, ou `3 ajoutées · 9 déjà là` quand le fichier contient des prises déjà présentes (forme courte : le toast tient sur une ligne) | Annuler, ce qui retire les prises ajoutées par cet import, et seulement elles : ce qui a été fait depuis reste | 8 s |
+| Import | `12 prises ajoutées`, ou `3 ajoutées · 9 déjà là` quand le fichier contient des prises déjà présentes (forme courte : le toast tient sur une ligne). Suivi de `· 2 boissons` si le fichier en apporte | Annuler, ce qui retire les prises et les boissons ajoutées par cet import, et seulement elles : ce qui a été fait depuis reste | 8 s |
 | Import invalide | `Fichier non reconnu` | OK. Rien n'est modifié. | 8 s |
 | Nouvelle version | **tadose 1.1** est prête | `Recharger` (pastille), `Nouveautés` (lien), `×` (plus tard) | Jusqu'à l'action |
 
@@ -242,9 +271,10 @@ Pile façon Sonner (DESIGN §5.4) : 3 toasts visibles au plus, dépliables, chac
 ### 9.3 Import
 
 - `Importer un fichier`, avec un vrai `<input type="file" accept="application/json,.json">`.
-- Validation : `app === 'dose'`, `format === 1`, chaque prise avec `mg` et `takenAt` finis. On borne `mg` entre 0 et 1 000 et le nom à 40 caractères. Un réglage inconnu est ignoré, et l'actuel est conservé.
+- Validation : `app === 'dose'`, `format` 1 ou 2, chaque prise avec `mg` et `takenAt` finis, chaque boisson perso (format 2) avec un `id` et un `mg` fini. Une seule ligne illisible rejette tout le fichier. On borne `mg` entre 0 et 1 000 et le nom à 40 caractères. Un réglage inconnu est ignoré, et l'actuel est conservé.
 - **Fusion** : les prises du fichier s'ajoutent à celles de l'appareil. Les réglages de l'appareil restent en place, ceux du fichier sont ignorés. Annuler dans le toast retire les prises que cet import a ajoutées, comme le toast d'un ajout retire sa prise : une prise ajoutée ou un autre import fait depuis restent.
 - Une prise du fichier est **déjà là**, donc ignorée, si son `id` existe sur l'appareil (même si son contenu diffère : l'appareil gagne), ou si une prise de l'appareil a la même heure (`takenAt`), la même boisson, le même nom et la même dose. Cette seconde règle reconnaît les prises sans `id`, qui reçoivent un `id` neuf à chaque lecture. Chaque prise de l'appareil n'excuse qu'une prise du fichier : deux espressos identiques dans le fichier contre un seul sur l'appareil, le second est ajouté.
+- **Boissons perso** : celles dont l'`id` est inconnu de l'appareil s'ajoutent, les autres sont ignorées (l'appareil gagne). Les raccourcis du fichier sont ignorés, comme ses autres réglages.
 - Pas d'option « Remplacer » : pour repartir du fichier seul, on supprime d'abord tout depuis le Journal (Sélectionner, puis Tout sélectionner).
 
 ### 9.4 Mise à jour
@@ -278,8 +308,9 @@ Les groupes, dans l'ordre :
    - Soutenir tadose, avec le pictogramme espresso dans un rond accent. Le lien Ko-fi s'ouvre dans un nouvel onglet.
 2. **Ton corps** : la vitesse d'élimination (Rapide 3 h, Moyenne 5 h, Lente 7 h), avec une phrase d'explication pour chacune. Puis l'heure du coucher, par pas de 30 min, de 12h00 à 11h30, en boucle.
 3. **Raccourcis du bas** : les 3 lignes. L'astuce de l'appui long en dessous.
-4. **Affichage** : Thème (Auto, Clair, Sombre) et Langue (Auto, Français, English).
-5. **Données** : Exporter et Importer, puis la phrase sur la conservation locale.
+4. **Mes boissons** : une ligne par boisson perso (pictogramme, nom, dose), puis `Créer ma boisson`.
+5. **Affichage** : Thème (Auto, Clair, Sombre) et Langue (Auto, Français, English).
+6. **Données** : Exporter et Importer, puis la phrase sur la conservation locale.
 
 ## 11. Mentions légales et crédits
 
@@ -316,9 +347,10 @@ Les champs non remplis sont marqués `à compléter` dans le prototype, et **doi
 |---|---|
 | Mobile (< 640 px) | Écran DESIGN.md §5.2 |
 | Tablette (640–1023 px) | Même écran en plus large, avec une feuille de 640 px |
+| Téléphone couché (paysage, 500 px de haut au plus, < 1024 px) | La courbe à gauche, sur toute la hauteur ; la rangée Coucher et les prises à droite |
 | Desktop (≥ 1024 px) | Grille `1fr 400px`, panneau d'ajout permanent, footer, boîtes de dialogue centrées. Dans le panneau, retoucher la boisson cochée la désélectionne, et `Annuler` (ou Échap) revient à la simple lecture |
 
-Le **zéro scroll** est obligatoire. Test Playwright : `scrollHeight ≤ clientHeight` sur le conteneur principal en 320 × 568, 375 × 553, 375 × 667, 390 × 844, 430 × 932, 820 × 1180, 1280 × 800 et 1440 × 900.
+Le **zéro scroll** est obligatoire. Test Playwright : `scrollHeight ≤ clientHeight` sur le conteneur principal en 320 × 568, 375 × 553, 375 × 667, 390 × 844, 430 × 932, 820 × 1180, 1280 × 800 et 1440 × 900, et en paysage de 568 × 320 à 932 × 430.
 
 ## 14. Accessibilité
 

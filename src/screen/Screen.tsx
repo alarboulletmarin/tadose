@@ -16,6 +16,7 @@ import { RecentIntakes } from './RecentIntakes';
 import { Dock } from './Dock';
 import { AddPanel } from './AddPanel';
 import { Footer } from './Footer';
+import { ExampleBar } from './ExampleBar';
 import { useLayout } from '@/ui/useLayout';
 import './Card.css';
 import '@/ui/RoundButton.css';
@@ -94,6 +95,7 @@ export function Screen() {
   const dock = (
     <Dock
         shortcuts={settings.shortcuts}
+        drinks={dose.drinks}
         counts={model.isToday ? counts : {}}
         bump={bump}
         onAdd={(drinkId) => add(drinkId, getDraft().at)}
@@ -123,19 +125,25 @@ export function Screen() {
       <main className="screen__main">
       <ChartCard model={model} cols={cols} rows={rows} onLearn={() => dose.openSheet('learn')} onNow={backToNow} onAdd={openAdd} />
       <div className="screen__summary">
-      <BedRow bedAt={model.bedAt} bedMg={model.bedMg} onOpen={() => dose.openSheet('bed')} />
+      <BedRow bedAt={model.bedAt} bedMg={model.bedMg} onOpen={dose.example ? undefined : () => dose.openSheet('bed')} />
       <RecentIntakes
         intakes={model.dayIntakes.slice(0, shownRows)}
         rows={shownRows}
         total={model.dayIntakes.length}
         fresh={bump !== null}
         onOpenJournal={() => dose.openSheet('journal')}
-        onEdit={(i) => dose.openSheet('edit', i.id)}
+        onEdit={(i) => {
+          if (!dose.example) return dose.openSheet('edit', i.id);
+          setDraft({ at: null });
+          dose.selectIntake(i.id);
+        }}
+        onExample={dose.canExample ? dose.openExample : undefined}
+        example={dose.example}
       />
       </div>
       </main>
-      {desktop ? <AddPanel>{dock}</AddPanel> : dock}
-      {desktop && <Footer />}
+      {dose.example ? <ExampleBar bedMg={model.bedMg} desktop={desktop} /> : desktop ? <AddPanel>{dock}</AddPanel> : dock}
+      {desktop && !dose.example && <Footer />}
       <time hidden dateTime={new Date(now).toISOString()}>{formatTime(now, currentLang())}</time>
     </div>
   );

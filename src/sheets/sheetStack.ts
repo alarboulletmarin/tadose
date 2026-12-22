@@ -1,4 +1,4 @@
-export type SheetId = 'add' | 'edit' | 'journal' | 'stats' | 'bed' | 'learn' | 'settings' | 'fav' | 'sources' | 'legal' | 'news';
+export type SheetId = 'add' | 'edit' | 'journal' | 'stats' | 'bed' | 'learn' | 'settings' | 'fav' | 'sources' | 'legal' | 'news' | 'drink';
 
 export type SheetStack = readonly SheetId[];
 
@@ -17,6 +17,7 @@ export const HEIGHTS: Record<SheetId, number> = {
   sources: 800,
   legal: 800,
   news: 640,
+  drink: 500,
 };
 
 // 'open' et 'push' empilent tous deux : sur une pile vide, empiler revient à la remplacer.

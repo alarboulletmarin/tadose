@@ -1,0 +1,29 @@
+.drink-form { display: flex; flex: 1; flex-direction: column; gap: inherit; }
+.drink-form .add__cta { flex: none; width: 100%; margin-top: auto; }
+
+.field { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; font-size: 16px; }
+.field label { flex: none; }
+
+/* 16 px au moins : en dessous, iOS zoome sur le champ */
+.field input {
+  flex: 1;
+  min-width: 0;
+  height: var(--target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: right;
+  text-overflow: ellipsis;
+}
+
+.field input::placeholder { color: var(--muted); font-weight: 400; opacity: 1; }
+.field__number { font-variant-numeric: tabular-nums; }
+.field__unit { flex: none; color: var(--muted); }
+
+/* le champ actif se voit sur toute sa ligne, au clavier comme au doigt */
+.field input:focus-visible { outline: none; }
+.field:focus-within { border-radius: var(--r-group); outline: 2px solid var(--accent); outline-offset: -2px; }

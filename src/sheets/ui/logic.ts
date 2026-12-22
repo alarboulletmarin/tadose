@@ -1,7 +1,7 @@
 // Calculs des feuilles de contenu. Purs : ni DOM ni React.
 import { amountAt } from '../../engine/model';
 import type { Dose, Params, Trend } from '../../engine/types';
-import type { Settings } from '../../storage/types';
+import { DEFAULT_SETTINGS, type Settings } from '../../storage/types';
 
 const MINUTE = 60_000;
 const QUARTER = 15 * MINUTE;
@@ -66,6 +66,17 @@ export function swapShortcut(shortcuts: Settings['shortcuts'], slot: number, id:
   if (other >= 0) next[other] = next[slot]!;
   next[slot] = id;
   return next;
+}
+
+/** Sa boisson disparaît : l'emplacement reprend la première boisson par défaut encore libre. */
+export function freeShortcut(shortcuts: Settings['shortcuts'], id: string): Settings['shortcuts'] {
+  const free = DEFAULT_SETTINGS.shortcuts.find((d) => !shortcuts.includes(d))!;
+  return shortcuts.map((s) => (s === id ? free : s)) as Settings['shortcuts'];
+}
+
+/** Annuler : `before` revient dans les emplacements restés tels que la suppression les a laissés (`after`). */
+export function restoreShortcuts(now: Settings['shortcuts'], before: Settings['shortcuts'], after: Settings['shortcuts']): Settings['shortcuts'] {
+  return now.map((s, i) => (s === after[i] && !now.includes(before[i]!) ? before[i]! : s)) as Settings['shortcuts'];
 }
 
 export const EFSA_INTAKE_MG = 200;

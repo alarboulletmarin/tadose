@@ -205,3 +205,15 @@ test('568 × 320 paysage : à chaque étape, la carte tient à l’écran et Sui
     await page.keyboard.press('ArrowRight');
   }
 });
+
+for (const [width, height] of [[844, 390], [932, 430]] as const) {
+  test(`${width} × ${height} paysage : la carte ne couvre jamais la zone éclairée`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    for (let step = 1; step <= 5; step++) {
+      await expect(page.locator('.tour')).toHaveAttribute('data-step', String(step));
+      await checkViewport(page);
+      if (step < 5) await next(page).click();
+    }
+  });
+}

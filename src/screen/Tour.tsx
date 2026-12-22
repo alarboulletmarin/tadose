@@ -16,7 +16,7 @@ function roundedRect(x: number, y: number, w: number, h: number, r: number) {
 export function Tour({ step }: { step: number }) {
   const { t } = useTranslation();
   const layout = useLayout();
-  const { setTourStep, finishTour } = useDose();
+  const { setTourStep, finishTour, canExample, openExample } = useDose();
   const card = useRef<HTMLDivElement>(null);
   const veil = useRef<HTMLDivElement>(null);
   const outline = useRef<HTMLDivElement>(null);
@@ -46,10 +46,12 @@ export function Tour({ step }: { step: number }) {
       const hole = roundedRect(x, y, width, height, 16);
       veil.current!.style.clipPath = `path(evenodd, "M0 0H${w}V${h}H0Z ${hole}")`;
       outline.current!.style.clipPath = `path(evenodd, "${roundedRect(x - 2, y - 2, width + 4, height + 4, 18)} ${hole}")`;
-      const cardWidth = Math.min(358, w - 24);
-      panel.style.width = `${cardWidth}px`;
       const above = y - GAP - 12;
       const below = h - y - height - GAP - 12;
+      // téléphone couché : une carte un peu plus étroite tient à côté de la zone plutôt que dessus
+      const beside = Math.max(x, w - x - width) - 24;
+      const cardWidth = Math.min(358, w - 24, Math.max(above, below) < 260 && beside >= 280 ? beside : Infinity);
+      panel.style.width = `${cardWidth}px`;
       let left = Math.max(12, Math.min(x, w - cardWidth - 12));
       let top: number;
       let available: number;
@@ -132,6 +134,7 @@ export function Tour({ step }: { step: number }) {
             {TARGETS.map((_, i) => <span key={i} data-active={i === step || undefined} />)}
           </span>
           <div className="tour__actions">
+            {step === 0 && canExample && <button type="button" onClick={openExample}>{t('example.open')}</button>}
             {step > 0 && <button type="button" onClick={() => setTourStep(step - 1)}>{t('tour.prev')}</button>}
             <button type="button" className="tour__next" onClick={() => step === 4 ? finishTour() : setTourStep(step + 1)}>{t(step === 4 ? 'tour.done' : 'tour.next')}</button>
           </div>
