@@ -278,7 +278,8 @@ Au premier lancement, une visite guidée en 5 étapes. On peut la passer à tout
   3. toucher l'heure sur la courbe ;
   4. la ligne Coucher ;
   5. l'en-tête (jours, suivi, réglages).
-- Rien n'est posé par-dessus l'écran en dehors de la visite. Une fois la visite passée ou finie, la liste vide dit « Aucune prise ce jour. Touche une dose en bas pour commencer. »
+- Rien n'est posé par-dessus l'écran en dehors de la visite. Une fois la visite passée ou finie, la liste vide dit « Aucune prise ce jour. Touche une dose en bas pour commencer. » et propose « Voir un exemple » (pastille `--s2`), aussi présent à l'étape 1 en bouton à filet, tant qu'aujourd'hui est vide.
+- **Journée d'exemple** (SPEC §5.1) : même écran, sans élément posé par-dessus. Le titre dit « Exemple », la date devient « Rien n'est enregistré », et une barre de la hauteur du dock porte la phrase et le bouton accent. Aucune animation propre.
 - Tablette et desktop : mêmes étapes, zones mesurées dans le vrai code (`getBoundingClientRect`). Sur desktop, l'étape du dock vise le panneau d'ajout.
 
 ### 5.3 Feuilles

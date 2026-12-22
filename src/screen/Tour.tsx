@@ -16,7 +16,7 @@ function roundedRect(x: number, y: number, w: number, h: number, r: number) {
 export function Tour({ step }: { step: number }) {
   const { t } = useTranslation();
   const layout = useLayout();
-  const { setTourStep, finishTour } = useDose();
+  const { setTourStep, finishTour, canExample, openExample } = useDose();
   const card = useRef<HTMLDivElement>(null);
   const veil = useRef<HTMLDivElement>(null);
   const outline = useRef<HTMLDivElement>(null);
@@ -132,6 +132,7 @@ export function Tour({ step }: { step: number }) {
             {TARGETS.map((_, i) => <span key={i} data-active={i === step || undefined} />)}
           </span>
           <div className="tour__actions">
+            {step === 0 && canExample && <button type="button" onClick={openExample}>{t('example.open')}</button>}
             {step > 0 && <button type="button" onClick={() => setTourStep(step - 1)}>{t('tour.prev')}</button>}
             <button type="button" className="tour__next" onClick={() => step === 4 ? finishTour() : setTourStep(step + 1)}>{t(step === 4 ? 'tour.done' : 'tour.next')}</button>
           </div>

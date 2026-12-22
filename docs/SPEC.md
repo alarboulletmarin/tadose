@@ -91,6 +91,17 @@ Voir DESIGN.md §5.2. Un seul écran, sans scroll. Il comprend :
 
 Sur desktop, s'ajoutent le panneau d'ajout permanent et un footer.
 
+### 5.1 Journée d'exemple
+
+Quand aujourd'hui n'a aucune prise, « Voir un exemple » ouvre une journée type : espresso à 8h, double à 10h30, espresso à 22h. Le bouton est dans la liste vide et à l'étape 1 de la visite. Il n'existe ni sur une journée qui a des prises, ni sur un jour passé.
+
+- **À part** : l'exemple vit en mémoire. Rien n'est enregistré, et l'export, le Journal et le suivi ne le voient jamais. Si une vraie prise apparaît aujourd'hui, il se ferme.
+- **Marqué** : le titre de l'écran devient « Exemple » (« Example ») tant qu'il est ouvert, à la place du jour. Une croix remplace les boutons de l'en-tête.
+- **Réglages fixes** : coucher à 23h00 et demi-vie de 5 h, quels que soient ceux de la personne. La lecture se fait au coucher, sans trait « Maintenant » : environ 90 mg estimés, 32 mg sans l'espresso de 22h.
+- **Gestes** : explorer la courbe, sélectionner, déplacer ou supprimer une prise. Pas d'ajout, pas de modification, aucune feuille. Toucher une ligne de la liste sélectionne son repère.
+- **À la place du dock** (et du panneau d'ajout sur desktop) : le reste estimé au coucher, et `Retirer l'espresso de 22h00`, qui devient `Le remettre`.
+- **Sortie** : la croix, Échap (qui désélectionne d'abord une prise) ou le retour du téléphone (§8.4). On retrouve sa vraie journée, même au milieu d'un geste : ni l'heure choisie, ni un toast `Annuler` ne passent d'un côté à l'autre. Ouvert depuis la visite, l'exemple y ramène, à l'étape 1.
+
 ## 6. Interactions
 
 | Action | Geste | Résultat |
@@ -122,6 +133,7 @@ Sur desktop, s'ajoutent le panneau d'ajout permanent et un footer.
 | Prise sélectionnée | Échap | Désélectionner |
 | Desktop, boisson choisie ou heure explorée | Échap | Revenir à la lecture : aucune boisson, heure actuelle (comme `Annuler` du panneau) |
 | Feuille | Échap | Retour, ou fermeture |
+| Journée d'exemple | Échap | Désélectionner, sinon quitter l'exemple |
 
 ## 7. Comprendre
 
@@ -156,7 +168,7 @@ Tous les textes viennent de SCIENCE.md, puis de l'i18n.
   - nombre de nuits à 100 mg ou plus au coucher, « sur » le nombre de jours.
 - **Ton** : aucun score, aucune série, aucune couleur de réussite ou d'échec. Le 400 mg est un trait de repère, pas une cible.
 - Accessibilité : chaque barre ou case est un bouton nommé (« Mar. 1 déc., 180 mg, 61 mg au coucher »). Le graphique de la semaine a aussi un résumé textuel.
-- Le prototype génère les jours antérieurs à hier pour la démonstration. L'app réelle n'affiche que les vraies données, et un jour sans donnée est vide.
+- Le prototype génère les jours antérieurs à hier pour la démonstration. L'app réelle n'affiche que les vraies données, et un jour sans donnée est vide. La journée d'exemple (§5.1) n'y entre jamais.
 
 ## 8. Feuilles
 
@@ -188,6 +200,7 @@ Tous les textes viennent de SCIENCE.md, puis de l'i18n.
 - À l'ouverture de la première feuille, on ajoute une entrée d'historique : `history.pushState({ doseSheet: 1 }, '')`.
 - `popstate` dépile la feuille ou la ferme. Si une feuille reste ouverte, on ajoute à nouveau une entrée.
 - Une fermeture par l'interface consomme l'entrée avec `history.back()`.
+- La journée d'exemple (§5.1) compte comme une feuille : le retour la quitte.
 - Ce comportement est actif seulement en `display-mode: standalone`. Dans un onglet, le retour garde son sens de navigateur.
 
 ### 8.4 bis Performance des gestes
@@ -206,7 +219,9 @@ Tous les textes viennent de SCIENCE.md, puis de l'i18n.
 
 | État | Comportement |
 |---|---|
-| Premier lancement | Visite guidée en 5 étapes (DESIGN §5.2 bis), que l'on peut passer à tout moment. Elle n'est montrée qu'une fois : `tourDone` est stocké. On la relance depuis Réglages, puis « Revoir la prise en main ». Accessibilité : la carte est un `role="dialog"` qui prend le focus. Échap passe la visite, ← et → changent d'étape. |
+| Premier lancement | Visite guidée en 5 étapes (DESIGN §5.2 bis), que l'on peut passer à tout moment. Elle n'est montrée qu'une fois : `tourDone` est stocké. On la relance depuis Réglages, puis « Revoir la prise en main ». Accessibilité : la carte est un `role="dialog"` qui prend le focus. Échap passe la visite, ← et → changent d'étape. Si aujourd'hui est vide, l'étape 1 propose « Voir un exemple » (§5.1). |
+| Aujourd'hui sans prise | La liste dit « Aucune prise ce jour. Touche une dose en bas pour commencer. » (« Aucune prise ce jour. » si la place manque) et propose « Voir un exemple » (§5.1) |
+| Journée d'exemple | §5.1 |
 | Résidu de la veille | La courbe décroissante s'affiche et la lecture montre ce résidu |
 | Tendance | `▲ En hausse`, `▼ En baisse`, `Au repos` (< 1 mg) : texte et glyphe |
 | Heure explorée | La lecture affiche l'estimation à cette heure, avec `+ Ajouter à 17h30` (mobile et tablette) et `Maintenant` |

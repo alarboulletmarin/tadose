@@ -47,7 +47,7 @@ export function Marks({ intakes, from, to }: { intakes: Intake[]; from: number; 
       const selected = dose.selectedIntakeId === intake.id;
       return <button key={intake.id} type="button" data-mark={intake.id} className="marks__target"
         style={{ left: `clamp(22px, calc(${((intake.takenAt - from) / (to - from)) * 100}% + ${offsets[index]}px), calc(100% - 22px))` }}
-        aria-label={t('mark.aria', { drink: intake.name, time: formatTime(intake.takenAt, currentLang()) })}
+        aria-label={t(dose.example ? 'example.markAria' : 'mark.aria', { drink: intake.name, time: formatTime(intake.takenAt, currentLang()) })}
         aria-pressed={selected}
         onPointerDown={(e) => {
           if (!e.isPrimary || e.button !== 0) return;

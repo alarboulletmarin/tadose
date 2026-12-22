@@ -221,7 +221,7 @@
   "tour.4.text": "The number to watch for your sleep. Above 100 mg at bedtime, falling asleep can take longer for some people. Tap the row to learn more.",
   "tour.5.title": "Your days, your overview",
   "tour.5.text": "The arrows change the day. The bars open your weekly and monthly overview. Settings hold your bedtime and elimination speed.",
-  "intakes.emptyFirst": "No intake this day. Tap a dose below to start.",
+  "intakes.start": "Tap a dose below to start.",
   "header.stats": "Weekly and monthly overview",
   "sheet.title.stats": "Overview",
   "sheet.backShort.stats": "Overview",
@@ -338,5 +338,18 @@
   "sources.limit5": "An espresso’s caffeine content varies with the bean, grind, extraction and coffee.",
   "moved.text": "dose is now tadose, at a new address: <a>tadose.app</a>. To keep your intakes, export them from Settings, then import them there.",
   "add.reset": "Cancel",
-  "tour.3.textDesktop": "Click or slide on the curve to read a time: the panel on the right picks it up, choose a dose there to add it at that time. Drag its marker afterwards to adjust it."
+  "tour.3.textDesktop": "Click or slide on the curve to read a time: the panel on the right picks it up, choose a dose there to add it at that time. Drag its marker afterwards to adjust it.",
+  "example.open": "See an example",
+  "example.title": "Example",
+  "example.unsaved": "Nothing is saved",
+  "example.close": "Leave the example",
+  "example.with": "At bedtime: {mg} mg estimated.",
+  "example.without": "At bedtime: {mg} mg estimated without the {time} espresso.",
+  "example.remove": "Remove the {time} espresso",
+  "example.restore": "Put it back",
+  "example.bed": "Bedtime",
+  "example.panel": "A typical day, with an espresso late in the evening. Slide on the curve to read a time, move a marker, or remove the last espresso.",
+  "example.rowAria": "Show on the curve: {drink}, {mg} mg at {time}",
+  "example.markAria": "{drink} at {time}. Drag to move, arrows to shift by 15 minutes, Delete to remove",
+  "example.markKeys": "Drag the marker · ← → 15 min · Delete removes"
 }

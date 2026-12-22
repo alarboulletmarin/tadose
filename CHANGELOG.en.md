@@ -4,6 +4,10 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ## [Unreleased]
 
+### Added
+
+- Is your day empty? Tap “See an example” to try the curve: remove the 10 pm espresso and watch what is left at bedtime change, with nothing saved.
+
 ## [0.1.4] - 2026-12-15
 
 ### Added

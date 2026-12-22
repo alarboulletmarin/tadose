@@ -3,7 +3,7 @@ import { currentLang } from '@/i18n';
 import { LANGUAGES } from '@/i18n/languages';
 import { useLayout } from '@/ui/useLayout';
 import { Logo } from '@/brand/Logo';
-import { ChevronLeft, Bars, ChevronRight, Sliders } from '@/ui/icons';
+import { ChevronLeft, Bars, ChevronRight, Close, Sliders } from '@/ui/icons';
 import { useDose } from '@/state/store';
 import { doseDayOf } from '@/engine/daily';
 import './Header.css';
@@ -12,7 +12,7 @@ export function Header() {
   const { t } = useTranslation();
   const layout = useLayout();
   const desktop = layout === 'desktop';
-  const { day, now, stepDay, openSheet } = useDose();
+  const { example, closeExample, day, now, stepDay, openSheet } = useDose();
   const locale = LANGUAGES[currentLang()].locale;
   const todayMs = doseDayOf(now).getTime();
   const isToday = day.getTime() === todayMs;
@@ -22,6 +22,29 @@ export function Header() {
   const long = layout === 'mobile' ? short : new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(day);
   const relative = isToday || isYesterday;
   const title = isToday ? t('header.today') : isYesterday ? t('header.yesterday') : long;
+
+  // l'exemple se dit en toutes lettres, à la place du jour ; la croix prend celle des boutons
+  if (example) {
+    const heading = <h1 className="header__title">{t('example.title')}</h1>;
+    return (
+      <header className="header">
+        <div className="header__titles">
+          <span className="header__caption">
+            <Logo variant="header" wordmark />
+            <span className="header__sep" aria-hidden="true">·</span>
+            <span className="header__date">{t('example.unsaved')}</span>
+          </span>
+          {!desktop && heading}
+        </div>
+        <div className="header__actions">
+          {desktop && <div className="header__days">{heading}</div>}
+          <button type="button" className="round-button round-button--edge" aria-label={t('example.close')} autoFocus onClick={closeExample}>
+            <span className="round-button__disc"><Close /></span>
+          </button>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header className="header">

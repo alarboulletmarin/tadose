@@ -48,6 +48,7 @@
 
 .recent__list {
   margin-top: 6px;
+  container-type: size;
   height: calc(var(--rows, 2) * 57px - 1px);
   overflow: hidden;
 }
@@ -91,9 +92,18 @@
   padding: 16px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   font-size: 15px;
   line-height: 1.4;
   color: var(--muted);
+}
+.recent__empty p { margin: 0; }
+@container (max-width: 320px) or (max-height: 60px) {
+  .recent__empty:has(.recent__example) .recent__start { display: none; }
+}
+@container (max-width: 230px) {
+  .recent__empty:has(.recent__example) { flex-direction: column; justify-content: center; align-items: flex-start; gap: 8px; }
 }
 
 /* repli DESIGN §7 : une seule prise sur un écran bas */

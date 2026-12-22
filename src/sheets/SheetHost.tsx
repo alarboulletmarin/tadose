@@ -4,7 +4,6 @@ import { useTranslation } from '@/i18n';
 import { focusables, trapTarget } from './focus';
 import { isDrag, shouldClose } from './gesture';
 import { backLabelKey, HEIGHTS, scrimFor, type SheetId, type SheetStack } from './sheetStack';
-import { useSheetHistory } from './useSheetHistory';
 import './SheetHost.css';
 
 export interface SheetView {
@@ -42,8 +41,6 @@ export function SheetHost({ stack, onBack, onCloseAll, render, layout }: SheetHo
   const shown = open ? stack : last.stack;
   const top = shown.at(-1);
   const prev = shown.at(-2);
-
-  useSheetHistory(stack.length, onBack);
 
   // fond inerte, puis focus rendu à l'origine. Le focus se rend dans le corps de l'effet (open
   // repassé à false), pas dans le cleanup : React restaure après la phase de mutation l'élément

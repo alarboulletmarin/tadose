@@ -221,7 +221,7 @@
   "tour.4.text": "Le chiffre à regarder pour ton sommeil. Au-delà de 100 mg au coucher, l’endormissement peut être plus long chez certaines personnes. Touche la ligne pour comprendre.",
   "tour.5.title": "Tes jours, ton suivi",
   "tour.5.text": "Les flèches changent de jour. Les barres ouvrent le suivi de la semaine et du mois. Les réglages règlent ton heure de coucher et ta vitesse d’élimination.",
-  "intakes.emptyFirst": "Aucune prise ce jour. Touche une dose en bas pour commencer.",
+  "intakes.start": "Touche une dose en bas pour commencer.",
   "header.stats": "Suivi de la semaine et du mois",
   "sheet.title.stats": "Suivi",
   "sheet.backShort.stats": "Suivi",
@@ -338,5 +338,18 @@
   "sources.limit5": "La teneur d’un espresso varie avec le grain, la mouture, l’extraction et le café.",
   "moved.text": "dose devient tadose, à une nouvelle adresse : <a>tadose.app</a>. Pour garder tes prises, exporte-les depuis Réglages, puis importe-les là-bas.",
   "add.reset": "Annuler",
-  "tour.3.textDesktop": "Clique ou glisse sur la courbe pour lire une heure : le panneau de droite la reprend, choisis-y une dose pour l’ajouter à cette heure-là. Son repère se glisse ensuite pour l’ajuster."
+  "tour.3.textDesktop": "Clique ou glisse sur la courbe pour lire une heure : le panneau de droite la reprend, choisis-y une dose pour l’ajouter à cette heure-là. Son repère se glisse ensuite pour l’ajuster.",
+  "example.open": "Voir un exemple",
+  "example.title": "Exemple",
+  "example.unsaved": "Rien n’est enregistré",
+  "example.close": "Quitter l’exemple",
+  "example.with": "Au coucher : {mg} mg estimés.",
+  "example.without": "Au coucher : {mg} mg estimés sans l’espresso de {time}.",
+  "example.remove": "Retirer l’espresso de {time}",
+  "example.restore": "Le remettre",
+  "example.bed": "Coucher",
+  "example.panel": "Une journée type, avec un espresso tard le soir. Glisse sur la courbe pour lire une heure, déplace un repère, ou retire le dernier espresso.",
+  "example.rowAria": "Voir sur la courbe : {drink}, {mg} mg à {time}",
+  "example.markAria": "{drink} à {time}. Glisse pour déplacer, flèches pour décaler de 15 minutes, Suppr pour supprimer",
+  "example.markKeys": "Glisse le repère · ← → 15 min · Suppr supprime"
 }
