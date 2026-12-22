@@ -8,7 +8,7 @@ import { MORPH_MS, useAnimatedValues } from '@/chart/useAnimatedValues';
 import { Info, Plus, Pencil, Trash, TrendUp, TrendDown, Peak, Rest } from '@/ui/icons';
 import { Bubble, DragFollower, NowTag, ExploreMarks, Scrubber } from '@/chart/Explore';
 import { exploreBounds, pickBounds } from '@/chart/pick';
-import { drinkName, getBeverage } from '@/data/beverages';
+import { drinkName, findDrink } from '@/data/beverages';
 import { amountAt, trendAt } from '@/engine/model';
 import { simulate } from '@/engine/series';
 import { useDose } from '@/state/store';
@@ -100,7 +100,7 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
 
   // aperçu : la boisson glissée, sinon celle choisie dans Ajouter
   const tried = drag ? { id: drag.drinkId, at: drag.at } : adding && drinkId ? { id: drinkId, at: at ?? now } : null;
-  const drink = tried ? getBeverage(tried.id) : undefined;
+  const drink = tried ? findDrink(tried.id, dose.drinks) : undefined;
   const sim =
     drink && tried && tried.at !== null
       ? simulate(intakes, { mg: drink.mg, takenAt: tried.at }, model.bedAt, params, cols)
@@ -114,7 +114,7 @@ export function ChartCard({ model, cols, rows: minRows, onLearn, onNow, onAdd }:
     ? t('chart.hint.markTouch')
     : drag
       ? drag.at !== null
-        ? t('chart.hint.drop', { drink: drinkName(drag.drinkId, t), time: formatTime(drag.at, lang) })
+        ? t('chart.hint.drop', { drink: drinkName(drag.drinkId, dose.drinks, t), time: formatTime(drag.at, lang) })
         : t('chart.hint.drag')
       : sim
         ? t('chart.hint.pick')

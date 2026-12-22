@@ -443,7 +443,7 @@ for (const [width, height] of [[390, 844], [320, 568], [1280, 800], [1440, 900]]
         await page.evaluate(() => document.fonts.ready);
 
         const categories = picker.locator('.add__cat');
-        await expect(categories).toHaveCount(3);
+        await expect(categories).toHaveCount(4);
         for (let category = 0; category < await categories.count(); category++) {
           await categories.nth(category).click();
           const names = picker.locator('.add__name');
@@ -453,7 +453,7 @@ for (const [width, height] of [[390, 844], [320, 568], [1280, 800], [1440, 900]]
             .map((node) => ({ name: node.textContent, available: node.clientWidth, needed: node.scrollWidth }))),
           `Catégorie ${category}, ${language}, ${width}×${height}`).toEqual([]);
           // cochée, la boisson porte une coche : son nom doit tenir aussi
-          const drinks = picker.locator('.add__drink');
+          const drinks = picker.locator('.add__drink:not(.add__drink--create)'); // « Créer » ouvre une feuille
           for (let i = 0; i < await drinks.count(); i++) {
             await drinks.nth(i).click();
             const pressed = picker.locator('.add__drink[aria-pressed="true"] .add__name');

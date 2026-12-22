@@ -1,12 +1,13 @@
-import { useState, type CSSProperties } from 'react';
-import { useTranslation } from '@/i18n';
+import { useState } from 'react';
+import { currentLang, useTranslation } from '@/i18n';
+import { formatNumber } from '@/i18n/format';
 import { Pictogram } from '@/brand/Pictogram';
-import { BEVERAGES, getBeverage, type Category } from '@/data/beverages';
+import { drinkShortName, drinksOf, getBeverage } from '@/data/beverages';
 import type { useDrinkDrag } from '@/chart/useDrinkDrag';
+import { useDose } from '@/state/store';
+import { DrinkCategories, type PickCategory } from './DrinkCategories';
 import '../AddSheet.css';
-import { Check } from '@/ui/icons';
-
-const CATEGORIES: readonly Category[] = ['coffee', 'tea', 'energy'];
+import { Check, Plus } from '@/ui/icons';
 
 type Props = {
   /** Boisson cochée. */
@@ -16,26 +17,34 @@ type Props = {
   keepOnRepeat?: boolean;
   /** Glisser-déposer (Ajouter seulement). */
   drag?: Pick<ReturnType<typeof useDrinkDrag>, 'handlers' | 'swallowsClick'>;
+  /** Créer une boisson (Ajouter seulement). */
+  onCreate?: () => void;
 };
 
 /** Segmenté des catégories et rangée de boissons, communs à Ajouter et Modifier. */
-export function DrinkPicker({ value, onPick, keepOnRepeat, drag }: Props) {
+export function DrinkPicker({ value, onPick, keepOnRepeat, drag, onCreate }: Props) {
   const { t } = useTranslation();
-  const [category, setCategory] = useState<Category>(() => (value && getBeverage(value)?.category) || 'coffee');
+  const { drinks } = useDose();
+  const isCustom = drinks.some((d) => d.id === value);
+  const [category, setCategory] = useState<PickCategory>(() => (isCustom ? 'custom' : (value && getBeverage(value)?.category) || 'coffee'));
+  // une boisson créée depuis le panneau permanent est cochée : montrer sa catégorie
+  const [shown, setShown] = useState(value);
+  if (shown !== value) {
+    setShown(value);
+    if (isCustom) setCategory('custom');
+  }
   return (
     <>
-      <div className="add__cats" role="group" aria-label={t('add.cat.label')} style={{ '--cat': CATEGORIES.indexOf(category) } as CSSProperties}>
-        <span className="add__thumb" aria-hidden="true" />
-        {CATEGORIES.map((c) => (
-          <button key={c} type="button" className="add__cat" aria-pressed={c === category} onClick={() => setCategory(c)}>
-            {t(`add.cat.${c}`)}
-          </button>
-        ))}
-      </div>
+      <DrinkCategories value={category} onChange={setCategory} custom={drinks.length > 0 || onCreate !== undefined} />
       <div key={category} className="add__drinks" role="group" aria-label={t('add.drinks')}>
-        {BEVERAGES.filter((b) => b.category === category).map((b) => {
+        {category === 'custom' && onCreate && (
+          <button type="button" className="add__drink add__drink--create" aria-label={t('drinkForm.create')} onClick={onCreate}>
+            <Plus size={20} />
+            <span className="add__name">{t(drinks.length ? 'add.create' : 'drinkForm.create')}</span>
+          </button>
+        )}
+        {drinksOf(category, drinks).map((b) => {
           const on = b.id === value;
-          const name = t(`drink.${b.id}`);
           return (
             <button
               key={b.id}
@@ -52,9 +61,9 @@ export function DrinkPicker({ value, onPick, keepOnRepeat, drag }: Props) {
               {on && <span className="add__check" aria-hidden="true"><Check size={12} /></span>}
               <Pictogram id={b.id} size={20} />
               <span className="add__name">
-                {t(`drink.${b.id}Short`, { defaultValue: name })}
+                {drinkShortName(b.id, drinks, t)}
               </span>
-              <span className="add__mg">{b.mg} {t('read.unit')}</span>
+              <span className="add__mg">{t('drink.quantity', { mg: formatNumber(b.mg, currentLang()) })}</span>
             </button>
           );
         })}

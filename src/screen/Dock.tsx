@@ -3,7 +3,8 @@ import { useTranslation, currentLang } from '@/i18n';
 import { formatNumber, formatTime } from '@/i18n/format';
 import { useDrinkDrag } from '@/chart/useDrinkDrag';
 import { Pictogram } from '@/brand/Pictogram';
-import { getBeverage } from '@/data/beverages';
+import { drinkShortName, findDrink } from '@/data/beverages';
+import type { CustomDrink } from '@/data/customDrinks';
 import { Clock, Plus } from '@/ui/icons';
 import { usePop } from '@/ui/usePop';
 import { armFlight } from '@/fx/arrival';
@@ -11,6 +12,7 @@ import './Dock.css';
 
 type Props = {
   shortcuts: readonly string[];
+  drinks: readonly CustomDrink[];
   counts: Record<string, number>;
   bump: string | null;
   onAdd: (drinkId: string) => void;
@@ -23,7 +25,7 @@ type Props = {
 export const LONG_PRESS_MS = 550;
 export const badgeLabel = (n: number) => (n > 9 ? '9+' : String(n));
 
-export function Dock({ shortcuts, counts, bump, onAdd, onLongPress, onMore, pickedAt, onNow }: Props) {
+export function Dock({ shortcuts, drinks, counts, bump, onAdd, onLongPress, onMore, pickedAt, onNow }: Props) {
   const { t } = useTranslation();
   const timer = useRef<number | null>(null);
   const longPressed = useRef(false);
@@ -48,10 +50,9 @@ export function Dock({ shortcuts, counts, bump, onAdd, onLongPress, onMore, pick
         </div>
       )}
       {shortcuts.map((id, slot) => {
-        const drink = getBeverage(id);
+        const drink = findDrink(id, drinks);
         if (!drink) return null;
-        const name = t(`drink.${id}`);
-        const short = t(`drink.${id}Short`, { defaultValue: name });
+        const short = drinkShortName(id, drinks, t);
         const n = counts[id] ?? 0;
         return (
           <button

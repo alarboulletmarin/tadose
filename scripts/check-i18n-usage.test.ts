@@ -40,9 +40,10 @@ const dynamicKeys = [
   ...[3, 5, 7].map((h) => `settings.hl${h}`),
   ...['auto', 'light', 'dark'].map((theme) => `settings.theme.${theme}`),
   ...['auto', 'fr', 'en'].map((lang) => `settings.lang.${lang}`),
-  ...['coffee', 'tea', 'energy'].map((category) => `add.cat.${category}`),
+  ...['coffee', 'tea', 'energy', 'custom'].map((category) => `add.cat.${category}`),
+  ...['portion', 'per100'].flatMap((mode) => ['mode', 'bounds', 'outOfBounds'].map((k) => `drinkForm.${k}.${mode}`)),
   ...['added', 'changed', 'fixed', 'first'].map((id) => `news.${id}`),
-  ...(['settings', 'journal', 'stats', 'learn', 'legal'] as SheetId[]).map(backLabelKey),
+  ...(['settings', 'journal', 'stats', 'learn', 'legal', 'add'] as SheetId[]).map(backLabelKey),
   ...(Object.keys(HEIGHTS) as SheetId[]).flatMap((id) => [titleKey(id)].filter((key): key is string => key !== null)),
 ];
 

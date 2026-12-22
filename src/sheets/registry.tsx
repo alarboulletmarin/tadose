@@ -11,6 +11,7 @@ import { FavSheet } from './FavSheet';
 import { SourcesSheet } from './SourcesSheet';
 import { LegalSheet } from './LegalSheet';
 import { NewsSheet } from './NewsSheet';
+import { DrinkSheet } from './DrinkSheet';
 
 // Un fichier par feuille ; chaque composant lit l'état avec useDose() (sheetArg pour son paramètre).
 export const SHEET_CONTENT: Record<SheetId, ComponentType> = {
@@ -25,4 +26,5 @@ export const SHEET_CONTENT: Record<SheetId, ComponentType> = {
   sources: SourcesSheet,
   legal: LegalSheet,
   news: NewsSheet,
+  drink: DrinkSheet,
 };

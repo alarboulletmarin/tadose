@@ -1,11 +1,11 @@
 // Export et import (SPEC §9.2, §9.3). Pur : ni DOM ni stockage.
-import { isRecord, normalizeIntakes, normalizeSettings } from './migrations';
-import { DEFAULT_SETTINGS, type ExportFile, type Intake, type Settings } from './types';
+import { isRecord, normalizeDrink, normalizeDrinks, normalizeIntakes, normalizeSettings } from './migrations';
+import { DEFAULT_SETTINGS, type CustomDrink, type ExportFile, type Intake, type Settings } from './types';
 
-export type ImportResult = { ok: true; settings: Settings; intakes: Intake[] } | { ok: false };
+export type ImportResult = { ok: true; settings: Settings; intakes: Intake[]; drinks: CustomDrink[] } | { ok: false };
 
-export function buildExport(settings: Settings, intakes: Intake[], now: Date): ExportFile {
-  return { app: 'tadose', format: 1, exportedAt: now.toISOString(), settings, intakes };
+export function buildExport(settings: Settings, intakes: Intake[], drinks: CustomDrink[], now: Date): ExportFile {
+  return { app: 'tadose', format: 2, exportedAt: now.toISOString(), settings, intakes, drinks };
 }
 
 /** Date locale, pas UTC. */
@@ -14,7 +14,7 @@ export function exportFileName(date: Date): string {
   return `tadose-${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}.json`;
 }
 
-/** « dose » : fichiers exportés avant le renommage. Une seule prise illisible rejette tout le fichier : rien n'est modifié à moitié. */
+/** « dose » : fichiers exportés avant le renommage. Une seule prise ou boisson illisible rejette tout le fichier : rien n'est modifié à moitié. */
 export function parseImport(text: string, currentSettings: Settings = DEFAULT_SETTINGS): ImportResult {
   let file: unknown;
   try {
@@ -22,12 +22,21 @@ export function parseImport(text: string, currentSettings: Settings = DEFAULT_SE
   } catch {
     return { ok: false };
   }
-  if (!isRecord(file) || !(file.app === 'tadose' || file.app === 'dose') || file.format !== 1 || !Array.isArray(file.intakes)) {
+  if (!isRecord(file) || !(file.app === 'tadose' || file.app === 'dose') || !Array.isArray(file.intakes)) {
     return { ok: false };
   }
+  // format 1 : avant les boissons perso
+  const rawDrinks = file.format === 1 ? [] : file.format === 2 ? file.drinks : null;
+  if (!Array.isArray(rawDrinks) || rawDrinks.some((d) => !normalizeDrink(d))) return { ok: false };
+  const drinks = normalizeDrinks(rawDrinks);
   const intakes = normalizeIntakes(file.intakes);
   if (intakes.length !== file.intakes.length) return { ok: false };
-  return { ok: true, settings: normalizeSettings(file.settings, currentSettings), intakes };
+  return { ok: true, settings: normalizeSettings(file.settings, currentSettings, drinks), intakes, drinks };
+}
+
+/** Les boissons du fichier à ajouter : celles dont l'id est inconnu de l'appareil. */
+export function mergeDrinks(current: CustomDrink[], incoming: CustomDrink[]): CustomDrink[] {
+  return incoming.filter((d) => !current.some((c) => c.id === d.id));
 }
 
 export type MergeResult = { intakes: Intake[]; added: Intake[]; skipped: number };

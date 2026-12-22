@@ -296,6 +296,7 @@ Au premier lancement, une visite guidée en 5 étapes. On peut la passer à tout
   | Modifier | 540 px |
   | Journal | 640 px |
   | Coucher, Raccourci | 560 px |
+  | Ma boisson | 500 px |
   | Comprendre | 660 px |
   | Réglages, Sources, Mentions | 800 px |
 
@@ -352,6 +353,8 @@ Au premier lancement, une visite guidée en 5 étapes. On peut la passer à tout
 | Contrôle | Spécification |
 |---|---|
 | Segmenté | Piste `--s2` de 36 px. La pastille `--seg-on` (largeur d'une option) glisse d'une option à l'autre en `translateX`. |
+| Segmenté des catégories | Trois options égales. Avec `Perso`, quatre colonnes `1 / 1 / 1,7 / 1` : « Énergie, soda » reste entier à 320 px, et la pastille prend la largeur de son option. |
+| Champ de texte | Une ligne de groupe de 52 px : libellé à gauche, saisie à droite en 17 px 600 (jamais moins de 16 px, sinon iOS zoome), unité en `--muted`. Le contour accent du focus entoure toute la ligne, au doigt aussi. L'aide et le résultat sont une note sous le groupe. |
 | CTA | Aplat `--accent` de 52 px, texte `--on-accent` 17 px 600 |
 | Bouton rond | Rond `--s2` de 30 à 40 px, dans une cible de 44 px |
 | Ligne de groupe | Hauteur 48 à 62 px. Libellé à gauche, valeur ou `›` à droite, séparateurs `--sep`. |
@@ -366,7 +369,7 @@ Au premier lancement, une visite guidée en 5 étapes. On peut la passer à tout
 - **Desktop** :
   - En-tête pleine largeur : logo, `tadose · date`, navigation de jour au centre, `Comprendre` et Réglages à droite.
   - Colonne de gauche : la carte du graphique, puis en dessous la carte Coucher (320 px) et la carte Prises.
-  - Colonne de droite : le **panneau d'ajout permanent**, de 400 px, avec les raccourcis, les catégories, une grille de 4 boissons, l'heure, l'impact et le CTA.
+  - Colonne de droite : le **panneau d'ajout permanent**, de 400 px, avec les raccourcis, les catégories, une grille de 4 boissons par rangée (au-delà de deux rangées, avec les boissons perso, elle défile et la troisième dépasse), l'heure, l'impact et le CTA.
   - Footer de 44 px : une phrase sur les données, le lien `Mentions légales et crédits`, et la pastille `Soutenir le projet sur Ko-fi`.
 - **Tablette** : le même écran que sur mobile, en plus large. Le graphique prend 160 colonnes, et Coucher et Prises sont côte à côte.
 

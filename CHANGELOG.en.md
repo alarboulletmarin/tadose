@@ -4,6 +4,10 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 ## [Unreleased]
 
+### Added
+
+- You can create your own drink with its name and dose, in mg per serving or from the label (mg per 100 ml): find it in Add a dose, under “Mine”, and make it a shortcut if you like.
+
 ### Changed
 
 - tadose asks your browser to keep your intakes, so it does not clear them on its own.
