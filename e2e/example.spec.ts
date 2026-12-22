@@ -157,10 +157,8 @@ test('tout retirer, puis passer 6h : l’exemple tient et la sortie rend la vrai
   await page.clock.runFor(31_000);
   await expect(title(page)).toHaveText('Exemple');
   await close(page).click();
-  await expect(title(page)).not.toHaveText('Exemple');
-  await expect(marks(page)).toHaveCount(0);
-  await page.reload();
   await expect(title(page)).toHaveText('Aujourd’hui');
+  await expect(marks(page)).toHaveCount(0);
   await expect(open(page)).toBeVisible();
 });
 

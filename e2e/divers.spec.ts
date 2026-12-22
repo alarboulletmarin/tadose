@@ -144,7 +144,9 @@ test.describe('bureau', () => {
     for (let i = 0; i < 7; i++) await page.getByRole('button', { name: /^Ajouter Espresso/ }).first().click(); // 420 mg le 3
     await page.clock.setSystemTime(at(9));
     await page.clock.runFor(31_000);
-    // l'écran reste sur le 3, jour de 455 mg ; maintenant est le 4
+    // on revient sur le 3, jour de 455 mg ; maintenant est le 4
+    await expect(page.locator('header')).toContainText('Aujourd’hui');
+    await page.getByRole('button', { name: 'Jour précédent' }).click();
     await expect(page.locator('header')).toContainText('Hier');
     await page.locator('.add-panel').getByRole('button', { name: /^Espresso/ }).click();
     // la prise irait aujourd'hui (65 mg) : pas de mention

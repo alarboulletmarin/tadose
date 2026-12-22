@@ -8,6 +8,10 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 - Is your day empty? Tap “See an example” to try the curve: remove the 10 pm espresso and watch what is left at bedtime change, with nothing saved.
 
+### Fixed
+
+- If you leave tadose open overnight, it now moves to the new day at 6 am instead of staying on “Yesterday”.
+
 ## [0.1.4] - 2026-12-15
 
 ### Added

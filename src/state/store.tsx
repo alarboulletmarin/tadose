@@ -110,10 +110,11 @@ export function DoseProvider({ children }: { children: ReactNode }) {
   const today = doseDayOf(now).getTime();
   const lastToday = useRef(today);
   useEffect(() => {
-    if (lastToday.current !== today) {
-      setDay((d) => (d.getTime() === lastToday.current ? new Date(today) : d));
-      lastToday.current = today;
-    }
+    // lue avant d'être changée : React peut n'appeler la fonction de setDay qu'au rendu suivant
+    const previous = lastToday.current;
+    if (previous === today) return;
+    lastToday.current = today;
+    setDay((d) => (d.getTime() === previous ? new Date(today) : d));
   }, [today]);
 
   // l'exemple n'existe que sur une journée vide : une vraie prise le ferme pour de bon

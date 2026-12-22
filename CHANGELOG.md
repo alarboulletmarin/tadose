@@ -16,6 +16,10 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 - Ta journée est vide ? Touche « Voir un exemple » pour essayer la courbe : retire l'espresso de 22h et regarde ce qui reste au coucher, sans rien enregistrer.
 
+### Corrigé
+
+- Si tu laisses tadose ouverte pendant la nuit, elle passe bien au nouveau jour à 6h au lieu de rester sur « Hier ».
+
 ## [0.1.4] - 2026-12-15
 
 ### Nouveau
