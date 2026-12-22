@@ -149,7 +149,7 @@ Tous les textes viennent de SCIENCE.md, puis de l'i18n.
   - la caféine au coucher, prises de la veille comprises ;
   - l'heure de la dernière boisson.
 - **Toucher un jour** affiche son détail. `Voir ce jour` ferme la feuille et affiche ce jour sur l'écran principal. Les prises y restent modifiables.
-- **Tuiles** sur les jours de la période qui sont passés :
+- **Tuiles** sur les jours de la période qui sont passés, à partir du jour de la première prise enregistrée (« — » si la période est antérieure) :
   - mg par jour en moyenne ;
   - caféine au coucher en moyenne, et sa zone ;
   - heure moyenne de la dernière boisson ;

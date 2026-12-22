@@ -42,10 +42,10 @@ test('le bouton Suivi de l’en-tête ouvre la semaine : 7 jours nommés, à ven
   await expect(d.getByRole('button', { name: 'Dim. 6 déc., à venir' })).toBeDisabled();
   // résumé pour lecteurs d'écran
   await expect(d.getByText(/^Caféine bue par jour, Cette semaine : /)).toHaveCount(1);
-  // tuiles sur les jours passés seulement : lun. à ven. = 5 jours
-  await expect(d.getByText('5 jours comptés')).toBeVisible();
+  // tuiles de la première prise (mar.) à aujourd'hui (ven.) : 4 jours
+  await expect(d.getByText('4 jours comptés')).toBeVisible();
   await expect(d.getByText('Des estimations et des repères, jamais des objectifs.')).toBeVisible();
-  await expect(d.getByText(/^\d+ sur 5$/)).toBeVisible();
+  await expect(d.getByText(/^\d+ sur 4$/)).toBeVisible();
 });
 
 test('toucher un jour : détail, puis « Voir ce jour » affiche ce jour', async ({ page }) => {
@@ -78,7 +78,8 @@ test('semaine et mois : chevrons plafonnés à la période en cours', async ({ p
   await expect(d.getByRole('button', { name: /^Lun\. 23 nov\./ })).toBeVisible();
   await d.getByRole('button', { name: 'Semaine précédente' }).click();
   await expect(d.getByRole('heading', { name: /^Du 16 au 22 nov\.$/ })).toBeVisible();
-  await expect(d.getByText('7 jours comptés')).toBeVisible();
+  // avant la première prise : aucun jour compté, pas de faux 0 mg
+  await expect(d.locator('.stats__tiles strong')).toHaveText(['—', '—', '—', '—']);
   await next.click();
   await next.click();
   await expect(d.getByRole('heading', { name: 'Cette semaine' })).toBeVisible();
@@ -93,7 +94,7 @@ test('semaine et mois : chevrons plafonnés à la période en cours', async ({ p
   await expect(d.getByText('400 mg et plus')).toBeVisible();
   await d.getByRole('button', { name: 'Mois précédent' }).click();
   await expect(d.getByRole('heading', { name: 'Novembre 2026' })).toBeVisible();
-  await expect(d.getByText('30 jours comptés')).toBeVisible();
+  await expect(d.locator('.stats__tiles strong')).toHaveText(['—', '—', '—', '—']);
   await expect(d.getByRole('button', { name: 'Mois suivant' })).not.toHaveAttribute('aria-disabled', 'true');
   await d.getByRole('button', { name: 'Mois suivant' }).click();
   await d.getByRole('button', { name: /^Jeu\. 3 déc\./ }).click();
@@ -133,6 +134,10 @@ for (const [width, height] of [[390, 844], [320, 568]] as const) {
       await d.getByRole('radio', { name: 'Mois' }).check();
       await d.getByRole('button', { name: /^Jeu\. 3 déc\./ }).click();
       await shot(page, `stats-month-${width}-${scheme}`);
+      await d.getByRole('button', { name: 'Mois précédent' }).click();
+      await d.locator('.stats__tiles').scrollIntoViewIfNeeded();
+      await shot(page, `stats-empty-${width}-${scheme}`);
+      await d.getByRole('button', { name: 'Mois suivant' }).click();
       expect(await body.evaluate((s) => s.scrollWidth <= s.clientWidth)).toBe(true);
       // cibles de 44 px
       for (const b of await d.locator('.stats__day:not(:disabled), .stats__cell:not(:disabled)').all()) {
