@@ -4,7 +4,7 @@ import { exploreBounds, STEP_MS } from '@/chart/pick';
 import { useDose } from '@/state/store';
 import { useDeleteIntakes } from '@/state/useDeleteIntakes';
 import { Trash } from '@/ui/icons';
-import { drinkName, getBeverage } from '@/data/beverages';
+import { drinkName, findDrink } from '@/data/beverages';
 import { dailyIntake } from '@/engine/daily';
 import { efsaNoticeKeys } from './ui/logic';
 import { DrinkPicker } from './ui/DrinkPicker';
@@ -21,8 +21,8 @@ export function EditSheet() {
   const earlier = Math.max(bounds.from, Math.min(bounds.max, intake.takenAt - STEP_MS));
   const later = Math.min(bounds.max, intake.takenAt + STEP_MS);
   const pick = (id: string | null) => {
-    const drink = id ? getBeverage(id) : undefined;
-    if (drink) dose.updateIntake(intake.id, { drinkId: drink.id, name: drinkName(drink.id, t), mg: drink.mg });
+    const drink = id ? findDrink(id, dose.drinks) : undefined;
+    if (drink) dose.updateIntake(intake.id, { drinkId: drink.id, name: drinkName(drink.id, dose.drinks, t), mg: drink.mg });
   };
   const efsa = efsaNoticeKeys(intake.mg, dailyIntake(dose.intakes, dose.day));
   return <>

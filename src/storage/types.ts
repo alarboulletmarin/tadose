@@ -1,7 +1,8 @@
 // Modèle de données de SPEC §4.
+import type { CustomDrink } from '../data/customDrinks';
 import type { Intake } from '../engine/types';
 
-export type { Intake };
+export type { CustomDrink, Intake };
 
 export type Settings = {
   tourDone: boolean;
@@ -9,15 +10,16 @@ export type Settings = {
   bedtime: string; // 'HH:MM', par pas de 30 min
   theme: 'auto' | 'light' | 'dark';
   lang: 'auto' | 'fr' | 'en';
-  shortcuts: [string, string, string]; // drinkId, sans doublon
+  shortcuts: [string, string, string]; // id du catalogue ou d'une boisson perso, sans doublon
 };
 
 export type ExportFile = {
   app: 'tadose';
-  format: 1;
+  format: 2; // 1 : sans boissons perso
   exportedAt: string; // ISO 8601
   settings: Settings;
   intakes: Intake[];
+  drinks: CustomDrink[];
 };
 
 export const DEFAULT_SETTINGS: Settings = {

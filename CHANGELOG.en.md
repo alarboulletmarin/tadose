@@ -7,6 +7,7 @@ English notes shown in the app (News sheet) when the language is English. They m
 ### Added
 
 - Is your day empty? Tap “See an example” to try the curve: remove the 10 pm espresso and watch what is left at bedtime change, with nothing saved.
+- You can create your own drink with its name and dose, in mg per serving or from the label (mg per 100 ml): find it in Add a dose, under “Mine”, and make it a shortcut if you like.
 
 ### Changed
 

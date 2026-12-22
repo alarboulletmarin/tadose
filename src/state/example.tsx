@@ -13,7 +13,7 @@ export const exampleIntakes = (day: Date, t: TFunction): Intake[] =>
   ([['example-1', 'esp', 8, 0], ['example-2', 'dbl', 10, 30], [LAST_ID, 'esp', 22, 0]] as const).map(([id, drinkId, h, m]) => ({
     id,
     drinkId,
-    name: drinkName(drinkId, t),
+    name: drinkName(drinkId, [], t),
     mg: getBeverage(drinkId)!.mg,
     takenAt: new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m).getTime(),
   }));
@@ -50,6 +50,10 @@ export function ExampleProvider({ children }: { children: ReactNode }) {
         setIntakes((list) => list.filter((i) => !ids.includes(i.id)));
         return intakes.filter((i) => ids.includes(i.id));
       },
+      drinks: [],
+      saveDrink: noop,
+      addDrinks: noop,
+      removeDrinks: () => noop,
       // réglages fixes : avec un coucher à 21h, l'espresso de 22h ne compterait pas
       settings: { ...own, halfLifeH: DEFAULT_SETTINGS.halfLifeH, bedtime: DEFAULT_SETTINGS.bedtime },
       updateSettings: noop,

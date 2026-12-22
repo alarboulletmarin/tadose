@@ -13,7 +13,7 @@ Spécification fonctionnelle de la v1.0. Elle se lit avec **DESIGN.md** (l'appar
 - Les données restent sur l'appareil. Export et import en JSON. L'image « Partager ma journée » est faite sur l'appareil et ne part que par le choix de la personne.
 - FR et EN. Thème Auto, Clair ou Sombre.
 - Soutien facultatif via Ko-fi (`https://ko-fi.com/andrealarboulletmarin`), jamais en interruption.
-- **Hors périmètre v1** : notifications, gamification (séries, badges de réussite), objectifs, synchronisation, intégration santé, widgets, boissons personnalisées.
+- **Hors périmètre v1** : notifications, gamification (séries, badges de réussite), objectifs, synchronisation, intégration santé, widgets. Les **boissons personnalisées** (« Ma boisson »), d'abord écartées, sont dans l'app (§6).
 
 ## 2. Stack et conventions
 
@@ -54,7 +54,7 @@ src/
 ```ts
 type Intake = {
   id: string;          // uuid
-  drinkId: string;     // 'esp', 'dbl', … (DESIGN.md §6)
+  drinkId: string;     // 'esp', 'dbl', … (DESIGN.md §6), ou l'id d'une boisson perso
   name: string;        // copié au moment de la prise
   mg: number;          // copié au moment de la prise
   takenAt: number;     // epoch ms
@@ -65,17 +65,28 @@ type Settings = {
   bedtime: string;                         // 'HH:MM', de 12:00 à 11:30 le lendemain, par pas de 30 min
   theme: 'auto' | 'light' | 'dark';
   lang: 'auto' | 'fr' | 'en';
-  shortcuts: [string, string, string];     // drinkId, sans doublon
+  shortcuts: [string, string, string];     // drinkId (catalogue ou boisson perso), sans doublon
+};
+
+type CustomDrink = {
+  id: string;          // uuid
+  name: string;        // 1 à 40 caractères
+  mg: number;          // dose d'une portion, entier de 0 à 500
+  mgPer100?: number;   // avec volumeMl (1 à 2000) : saisie en mg/100 ml × volume, gardée pour la modifier
+  volumeMl?: number;
 };
 
 type ExportFile = {
   app: 'dose';
-  format: 1;
+  format: 2;           // 1 : fichiers d'avant les boissons perso, toujours lus
   exportedAt: string;   // ISO 8601
   settings: Settings;
   intakes: Intake[];
+  drinks: CustomDrink[];
 };
 ```
+
+Les boissons perso sont gardées à part (clé `dose:v1:drinks`). Une prise copie leur nom et leur dose : les modifier ou les supprimer ne change jamais une prise passée. Un raccourci perso n'est valide que si sa boisson existe.
 
 Le prototype exporte `entries: [{ drink, name, mg, at }]`, où `at` est une heure relative au jour affiché. L'app réelle utilise `intakes` et `takenAt` en epoch ms.
 
@@ -108,6 +119,8 @@ Quand aujourd'hui n'a aucune prise, « Voir un exemple » ouvre une journée typ
 |---|---|---|
 | Ajout rapide | Toucher un raccourci | Prise ajoutée maintenant, ou à l'heure choisie sur la courbe. Les pixels du pictogramme volent jusqu'à la zone que la prise ajoute sous la courbe (DESIGN §8.2), la courbe se transforme puis son grain frissonne et se fige, et un toast `Espresso ajouté · Annuler` reste 5 s. Pas de vol au clavier ni en mouvement réduit. |
 | Autre boisson | Bouton **+** | Feuille Ajouter : catégories, grille de boissons, heure ±15 min, impact au coucher. La courbe montre l'aperçu en pointillés. |
+| Créer une boisson | Ajouter, puis `Perso`, puis `Créer ma boisson` ; ou Réglages, puis Mes boissons | Feuille Ma boisson : un nom, puis la caféine **par portion** (mg) ou **pour 100 ml** (mg/100 ml × volume bu), dans les bornes de SCIENCE §7 (0 à 500 mg par portion, 1 à 2000 ml ; virgule ou point). La dose calculée s'affiche pendant la saisie, arrondie au mg. Le bouton reste inactif sans nom ou hors bornes. Au retour dans Ajouter, la boisson est cochée et l'heure choisie est gardée. Elle se choisit, se glisse sur la courbe et devient un raccourci comme une boisson du catalogue, avec le pictogramme `perso`. |
+| Modifier ou supprimer une boisson | Réglages, puis Mes boissons | Les prises passées gardent leur nom et leur dose ; un raccourci suit la nouvelle version. Supprimée, elle laisse son raccourci à la première boisson par défaut encore libre (Espresso, Double espresso, Thé noir). Toast `Mon café supprimé · Annuler` : Annuler remet la boisson et son raccourci. |
 | Ajouter à une heure | Toucher ou glisser sur la courbe, puis `+ Ajouter à 17h30`, + ou un raccourci. Sur desktop, pas de `+ Ajouter à` : le panneau d'ajout reprend l'heure, on y choisit la boisson | L'heure est **gardée et visible** sur la courbe (trait pointillé accent et bulle) tant que l'ajout est ouvert |
 | Glisser-déposer | Maintenir un raccourci ou une boisson, la glisser sur la courbe, puis lâcher | Pendant le geste, le pictogramme suit le doigt et la bulle affiche `17h30 · +12 mg au coucher`. La prise est ajoutée à l'heure du lâcher, passée ou future (comme `+ Ajouter à 22h00`). Fonctionne au doigt, avec les Pointer Events. |
 | Sélectionner une prise | Toucher son repère | L'en-tête de la carte passe en mode prise : pictogramme, nom, heure, reste au coucher. Il propose aussi Modifier et Supprimer. |
@@ -175,7 +188,8 @@ Tous les textes viennent de SCIENCE.md, puis de l'i18n.
 ### 8.1 Pile de navigation
 
 - Ouvrir une feuille depuis une autre l'empile. C'est le cas de :
-  - Réglages vers Sources, Mentions ou Raccourci ;
+  - Réglages vers Sources, Mentions, Raccourci ou Ma boisson ;
+  - Ajouter vers Ma boisson ;
   - Mentions vers Sources ;
   - Journal vers Modifier ;
   - Comprendre vers Sources.
@@ -244,7 +258,7 @@ Pile façon Sonner (DESIGN §5.4) : 3 toasts visibles au plus, dépliables, chac
 |---|---|---|---|
 | Ajout | `Espresso ajouté` ou `Espresso ajouté à 17h30`. La même boisson ajoutée encore pendant que son toast est devant : `Espresso ajouté · ×3`, minuteur relancé. | Annuler (retire toutes les prises du toast) | 5 s |
 | Suppression | `Espresso supprimé`, `3 prises supprimées` | Annuler | 6 s |
-| Import | `12 prises ajoutées`, ou `3 ajoutées · 9 déjà là` quand le fichier contient des prises déjà présentes (forme courte : le toast tient sur une ligne) | Annuler, ce qui retire les prises ajoutées par cet import, et seulement elles : ce qui a été fait depuis reste | 8 s |
+| Import | `12 prises ajoutées`, ou `3 ajoutées · 9 déjà là` quand le fichier contient des prises déjà présentes (forme courte : le toast tient sur une ligne). Suivi de `· 2 boissons` si le fichier en apporte | Annuler, ce qui retire les prises et les boissons ajoutées par cet import, et seulement elles : ce qui a été fait depuis reste | 8 s |
 | Import invalide | `Fichier non reconnu` | OK. Rien n'est modifié. | 8 s |
 | Nouvelle version | **tadose 1.1** est prête | `Recharger` (pastille), `Nouveautés` (lien), `×` (plus tard) | Jusqu'à l'action |
 
@@ -257,9 +271,10 @@ Pile façon Sonner (DESIGN §5.4) : 3 toasts visibles au plus, dépliables, chac
 ### 9.3 Import
 
 - `Importer un fichier`, avec un vrai `<input type="file" accept="application/json,.json">`.
-- Validation : `app === 'dose'`, `format === 1`, chaque prise avec `mg` et `takenAt` finis. On borne `mg` entre 0 et 1 000 et le nom à 40 caractères. Un réglage inconnu est ignoré, et l'actuel est conservé.
+- Validation : `app === 'dose'`, `format` 1 ou 2, chaque prise avec `mg` et `takenAt` finis, chaque boisson perso (format 2) avec un `id` et un `mg` fini. Une seule ligne illisible rejette tout le fichier. On borne `mg` entre 0 et 1 000 et le nom à 40 caractères. Un réglage inconnu est ignoré, et l'actuel est conservé.
 - **Fusion** : les prises du fichier s'ajoutent à celles de l'appareil. Les réglages de l'appareil restent en place, ceux du fichier sont ignorés. Annuler dans le toast retire les prises que cet import a ajoutées, comme le toast d'un ajout retire sa prise : une prise ajoutée ou un autre import fait depuis restent.
 - Une prise du fichier est **déjà là**, donc ignorée, si son `id` existe sur l'appareil (même si son contenu diffère : l'appareil gagne), ou si une prise de l'appareil a la même heure (`takenAt`), la même boisson, le même nom et la même dose. Cette seconde règle reconnaît les prises sans `id`, qui reçoivent un `id` neuf à chaque lecture. Chaque prise de l'appareil n'excuse qu'une prise du fichier : deux espressos identiques dans le fichier contre un seul sur l'appareil, le second est ajouté.
+- **Boissons perso** : celles dont l'`id` est inconnu de l'appareil s'ajoutent, les autres sont ignorées (l'appareil gagne). Les raccourcis du fichier sont ignorés, comme ses autres réglages.
 - Pas d'option « Remplacer » : pour repartir du fichier seul, on supprime d'abord tout depuis le Journal (Sélectionner, puis Tout sélectionner).
 
 ### 9.4 Mise à jour
@@ -293,8 +308,9 @@ Les groupes, dans l'ordre :
    - Soutenir tadose, avec le pictogramme espresso dans un rond accent. Le lien Ko-fi s'ouvre dans un nouvel onglet.
 2. **Ton corps** : la vitesse d'élimination (Rapide 3 h, Moyenne 5 h, Lente 7 h), avec une phrase d'explication pour chacune. Puis l'heure du coucher, par pas de 30 min, de 12h00 à 11h30, en boucle.
 3. **Raccourcis du bas** : les 3 lignes. L'astuce de l'appui long en dessous.
-4. **Affichage** : Thème (Auto, Clair, Sombre) et Langue (Auto, Français, English).
-5. **Données** : Exporter et Importer, puis la phrase sur la conservation locale.
+4. **Mes boissons** : une ligne par boisson perso (pictogramme, nom, dose), puis `Créer ma boisson`.
+5. **Affichage** : Thème (Auto, Clair, Sombre) et Langue (Auto, Français, English).
+6. **Données** : Exporter et Importer, puis la phrase sur la conservation locale.
 
 ## 11. Mentions légales et crédits
 

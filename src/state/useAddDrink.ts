@@ -1,6 +1,6 @@
 import { useTranslation, currentLang } from '@/i18n';
 import { formatTime } from '@/i18n/format';
-import { drinkName, getBeverage } from '@/data/beverages';
+import { drinkName, findDrink } from '@/data/beverages';
 import { useDose } from './store';
 import { setDraft } from './addDraft';
 import { toast } from '@/toast';
@@ -18,9 +18,9 @@ export function useAddDrink() {
   const { t } = useTranslation();
   const dose = useDose();
   return (drinkId: string, at: number | null) => {
-    const drink = getBeverage(drinkId);
+    const drink = findDrink(drinkId, dose.drinks);
     if (!drink) return;
-    const name = drinkName(drinkId, t);
+    const name = drinkName(drinkId, dose.drinks, t);
     const takenAt = at ?? Date.now();
     const created = dose.addIntake({ drinkId, name, mg: drink.mg, takenAt });
     if (at === null) dose.goToday();

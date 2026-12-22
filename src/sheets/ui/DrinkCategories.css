@@ -1,0 +1,65 @@
+/* --wide : « Énergie, soda » prend plus de place que les autres quand « Perso » est là (320 px) */
+.add__cats {
+  --wide: 1;
+  --unit: calc((100% - 4px) / 3);
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  height: var(--target);
+  padding: 0 2px;
+}
+
+.add__cats[data-custom] {
+  --wide: 1.7;
+  --unit: calc((100% - 4px) / 4.7);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr);
+}
+
+/* piste de 36 px dans des cibles de 44 px */
+.add__cats::before {
+  content: '';
+  position: absolute;
+  inset: 4px 0;
+  border-radius: var(--r-seg-track);
+  background: var(--s2);
+}
+
+.add__thumb {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 2px;
+  width: var(--unit);
+  border-radius: var(--r-seg-thumb);
+  background: var(--seg-on);
+  transition: transform var(--dur-seg) var(--ease-sheet);
+}
+
+/* les % de translateX se comptent sur la largeur de la pastille */
+.add__thumb[data-cat='tea'] { transform: translateX(100%); }
+.add__thumb[data-cat='energy'] { width: calc(var(--unit) * var(--wide)); transform: translateX(calc(200% / var(--wide))); }
+.add__thumb[data-cat='custom'] { transform: translateX(370%); }
+
+.add__cat {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.add__cat[aria-pressed='true'] { color: var(--fg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .add__thumb { transition: none; }
+}
+
+@media (max-width: 359px) {
+  .add__cat { font-size: 13px; }
+}

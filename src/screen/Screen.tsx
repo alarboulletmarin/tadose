@@ -95,6 +95,7 @@ export function Screen() {
   const dock = (
     <Dock
         shortcuts={settings.shortcuts}
+        drinks={dose.drinks}
         counts={model.isToday ? counts : {}}
         bump={bump}
         onAdd={(drinkId) => add(drinkId, getDraft().at)}

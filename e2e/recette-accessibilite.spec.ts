@@ -86,6 +86,7 @@ const open = {
   fav: async (page: Page) => { await open.settings(page); await settle(page); await page.getByRole('button', { name: /^Raccourci 1/ }).click(); },
   sources: async (page: Page) => { await open.settings(page); await settle(page); await page.getByRole('button', { name: 'Méthode, études et sources' }).click(); },
   legal: async (page: Page) => { await open.settings(page); await settle(page); await page.getByRole('button', { name: 'Mentions légales et crédits' }).click(); },
+  drink: async (page: Page) => { await open.settings(page); await settle(page); await page.getByRole('button', { name: 'Créer ma boisson' }).click(); },
   news: async (page: Page) => { await open.settings(page); await settle(page); await page.getByRole('button', { name: /^Nouveautés/ }).click(); },
 } as const;
 

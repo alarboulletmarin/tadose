@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import pictograms from '../brand/pictograms.json';
 import en from '../i18n/en.json';
 import fr from '../i18n/fr.json';
-import { BEVERAGES, drinkName, getBeverage } from './beverages';
+import { BEVERAGES, drinkName, drinksOf, drinkShortName, findDrink, getBeverage } from './beverages';
 import { REFERENCES, getReference } from './references';
 
 describe('beverages', () => {
@@ -38,8 +38,21 @@ describe('beverages', () => {
   it('names unknown ids as a generic drink', () => {
     const t = (key: string) => key;
     expect(getBeverage('americano')).toBeUndefined();
-    expect(drinkName('esp', t)).toBe('drink.esp');
-    expect(drinkName('americano', t)).toBe('drink.perso');
+    expect(drinkName('esp', [], t)).toBe('drink.esp');
+    expect(drinkName('americano', [], t)).toBe('drink.perso');
+  });
+
+  it('finds custom drinks beside the catalogue, and never translates their name', () => {
+    const t = (key: string, o?: { defaultValue: string }) => o?.defaultValue ?? key;
+    const custom = [{ id: 'm1', name: "l'{été}", mg: 80 }, { id: 'm2', name: '', mg: 0 }];
+    expect(findDrink('m1', custom)?.mg).toBe(80);
+    expect(findDrink('esp', custom)?.mg).toBe(65);
+    expect(findDrink('gone', custom)).toBeUndefined();
+    expect(drinkName('m1', custom, t)).toBe("l'{été}");
+    expect(drinkShortName('m1', custom, t)).toBe("l'{été}");
+    expect(drinkName('m2', custom, t)).toBe('drink.perso');
+    expect(drinksOf('custom', custom)).toBe(custom);
+    expect(drinksOf('tea', custom)).toHaveLength(4);
   });
 });
 
