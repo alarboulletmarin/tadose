@@ -388,6 +388,7 @@ Au premier lancement, une visite guidée en 5 étapes. On peut la passer à tout
   1. retirer une prise de la liste ;
   2. passer le titre `Aujourd'hui` sur la ligne de date ;
   3. réduire la carte du graphique jusqu'à 260 px au minimum.
+- Téléphone couché (paysage, 500 px de haut au plus) : deux colonnes. La carte du graphique prend la hauteur à gauche ; à droite, 42 % de la largeur et 320 px au plus, la rangée Coucher (48 px) et les prises.
 - À valider en 320 × 568, 375 × 667, 390 × 844, 430 × 932, 820 × 1180 et 1440 × 900.
 
 ## 8. Mouvement

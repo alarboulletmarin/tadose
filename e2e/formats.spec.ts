@@ -124,3 +124,50 @@ for (const [width, height] of [[390, 844], [320, 568]] as const) {
     });
   }
 }
+
+// téléphone couché (SPEC §13) : la courbe à gauche, le résumé à droite
+for (const [width, height] of [[568, 320], [667, 331], [740, 360], [844, 390], [932, 430], [844, 500], [520, 500]] as const) {
+  for (const locale of ['fr-FR', 'en-US']) {
+    test.describe(`paysage ${width} × ${height} ${locale}`, () => {
+      test.use({ viewport: { width, height }, locale });
+      test('la courbe garde sa forme, rien ne déborde', async ({ page }) => {
+        await page.clock.install({ time: new Date(2026, 11, 4, 14, 20) });
+        await page.goto('/');
+        for (const name of [/^(Ajouter|Add) Espresso/, /^(Ajouter|Add) Double/, /^(Ajouter|Add) Espresso/]) await page.getByRole('button', { name }).click();
+        await page.clock.runFor(8000);
+        const m = await page.evaluate(() => {
+          const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+          const inside = (a: DOMRect, b: DOMRect) => a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1;
+          const card = box('.chart-card');
+          const e = document.querySelector('.screen')!;
+          return {
+            chart: box('.dither-chart svg').width / box('.chart-card__plot').width,
+            width: box('.dither-chart svg').width,
+            inCard: ['.chart-card__frame', '.chart-card__value', '.chart-card__trend', '.chart-card__caption'].every((s) => inside(box(s), card)),
+            read: box('.chart-card__value').right <= box('.chart-card__trend').left,
+            bed: inside(box('.bed-row__text'), box('.bed-row')) && box('.bed-row__text').right <= box('.bed-row__value').left,
+            whole: ['.bed-row__title', '.bed-row__zone'].every((s) => { const t = document.querySelector(s)!; return t.scrollWidth <= t.clientWidth; }),
+            order: box('.bed-row').bottom <= box('.recent').top,
+            apart: card.right <= box('.bed-row').left,
+            list: box('.recent__list').bottom <= box('.dock').top,
+            scroll: e.scrollHeight <= e.clientHeight && e.scrollWidth <= e.clientWidth,
+          };
+        });
+        if (process.env.EXAMPLE_SHOTS) await page.screenshot({ path: `${process.env.EXAMPLE_SHOTS}/land-${width}x${height}-${locale}.png` });
+        expect(m).toMatchObject({ inCard: true, read: true, bed: true, whole: true, order: true, apart: true, list: true, scroll: true });
+        expect(m.width).toBeGreaterThan(200);
+        expect(m.chart).toBeGreaterThan(0.75);
+        // heure explorée : « Ajouter à 22h15 » tient aussi à côté de la valeur
+        const range = (await page.locator('.explore__range').boundingBox())!;
+        await page.mouse.click(range.x + range.width * 0.8, range.y + 8);
+        const add = (await page.locator('.chart-card__trend--add').boundingBox())!;
+        const card = (await page.locator('.chart-card').boundingBox())!;
+        const value = (await page.locator('.chart-card__value').boundingBox())!;
+        expect(add.x + add.width).toBeLessThanOrEqual(card.x + card.width);
+        expect(value.x + value.width).toBeLessThanOrEqual(add.x);
+        if (width >= 667) expect((await page.locator('.dock__band').boundingBox())!.x).toBeGreaterThanOrEqual(card.x + card.width);
+        if (process.env.EXAMPLE_SHOTS) await page.screenshot({ path: `${process.env.EXAMPLE_SHOTS}/landpick-${width}x${height}-${locale}.png` });
+      });
+    });
+  }
+}

@@ -11,6 +11,7 @@ English notes shown in the app (News sheet) when the language is English. They m
 ### Fixed
 
 - If you leave tadose open overnight, it now moves to the new day at 6 am instead of staying on “Yesterday”.
+- With your phone on its side, the curve is back to a proper size: it sits on the left, your bedtime and intakes on the right.
 
 ## [0.1.4] - 2026-12-15
 

@@ -331,9 +331,10 @@ Les champs non remplis sont marqués `à compléter` dans le prototype, et **doi
 |---|---|
 | Mobile (< 640 px) | Écran DESIGN.md §5.2 |
 | Tablette (640–1023 px) | Même écran en plus large, avec une feuille de 640 px |
+| Téléphone couché (paysage, 500 px de haut au plus, < 1024 px) | La courbe à gauche, sur toute la hauteur ; la rangée Coucher et les prises à droite |
 | Desktop (≥ 1024 px) | Grille `1fr 400px`, panneau d'ajout permanent, footer, boîtes de dialogue centrées. Dans le panneau, retoucher la boisson cochée la désélectionne, et `Annuler` (ou Échap) revient à la simple lecture |
 
-Le **zéro scroll** est obligatoire. Test Playwright : `scrollHeight ≤ clientHeight` sur le conteneur principal en 320 × 568, 375 × 553, 375 × 667, 390 × 844, 430 × 932, 820 × 1180, 1280 × 800 et 1440 × 900.
+Le **zéro scroll** est obligatoire. Test Playwright : `scrollHeight ≤ clientHeight` sur le conteneur principal en 320 × 568, 375 × 553, 375 × 667, 390 × 844, 430 × 932, 820 × 1180, 1280 × 800 et 1440 × 900, et en paysage de 568 × 320 à 932 × 430.
 
 ## 14. Accessibilité
 

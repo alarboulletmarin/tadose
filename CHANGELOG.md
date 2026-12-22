@@ -19,6 +19,7 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 ### Corrigé
 
 - Si tu laisses tadose ouverte pendant la nuit, elle passe bien au nouveau jour à 6h au lieu de rester sur « Hier ».
+- Téléphone couché, la courbe retrouve sa taille : elle est à gauche, ton coucher et tes prises à droite.
 
 ## [0.1.4] - 2026-12-15
 
