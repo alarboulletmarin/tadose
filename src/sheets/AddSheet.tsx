@@ -1,7 +1,7 @@
 import { useLayoutEffect } from 'react';
 import { useTranslation, currentLang } from '@/i18n';
 import { formatMg, formatTime, formatApproxMg } from '@/i18n/format';
-import { drinkName, getBeverage } from '@/data/beverages';
+import { drinkName, findDrink } from '@/data/beverages';
 import { bedtimeOn, dailyIntake, doseDayOf } from '@/engine/daily';
 import { amountAt, peakOf } from '@/engine/model';
 import { simulate } from '@/engine/series';
@@ -26,8 +26,8 @@ export function AddForm() {
   const add = useAddDrink();
   const { at, drinkId } = useAddDraft();
   const { handlers, swallowsClick } = useDrinkDrag();
-  // chaque ouverture repart sans dose choisie
-  useLayoutEffect(() => setDraft({ drinkId: null }), []);
+  // chaque ouverture repart sans dose choisie ; au démontage, pour garder celle que « Ma boisson » vient de cocher
+  useLayoutEffect(() => () => setDraft({ drinkId: null }), []);
 
   const { intakes, settings, day, now } = dose;
   const params = { halfLifeH: settings.halfLifeH };
@@ -46,14 +46,14 @@ export function AddForm() {
         ? t('add.inMinutes', { min: minutes })
         : t('add.agoMinutes', { min: -minutes });
 
-  const drink = drinkId ? getBeverage(drinkId) : undefined;
+  const drink = drinkId ? findDrink(drinkId, dose.drinks) : undefined;
   const bedAt = bedtimeOn(day, settings.bedtime);
   const sim = drink ? simulate(intakes, { mg: drink.mg, takenAt: time }, bedAt, params, 1) : null;
   let peak: { mg: string; time: string } | null = null;
   if (drink) {
     const peakAt = time + peakOf(drink.mg, params).tMaxH * 3_600_000;
     const total = amountAt([...intakes, { mg: drink.mg, takenAt: time }], peakAt, params);
-    peak = { mg: `≈ ${formatMg(total)}`, time: formatTime(Math.round(peakAt / STEP_MS) * STEP_MS, lang) };
+    peak = { mg: total < 1 ? formatMg(total) : `≈ ${formatMg(total)}`, time: formatTime(Math.round(peakAt / STEP_MS) * STEP_MS, lang) };
   }
 
   const efsa = drink ? efsaNoticeKeys(drink.mg, dailyIntake(intakes, doseDayOf(time)) + drink.mg) : [];
@@ -61,12 +61,12 @@ export function AddForm() {
   const cta = !drink
     ? t('add.pick')
     : at === null
-      ? t('add.cta', { drink: drinkName(drink.id, t) })
+      ? t('add.cta', { drink: drinkName(drink.id, dose.drinks, t) })
       : t(at > now ? 'add.ctaPlan' : 'add.ctaAt', { time: formatTime(at, lang) });
 
   return (
     <>
-      <DrinkPicker value={drinkId} onPick={(id) => setDraft({ drinkId: id === drinkId ? null : id })} drag={{ handlers, swallowsClick }} />
+      <DrinkPicker value={drinkId} onPick={(id) => setDraft({ drinkId: id === drinkId ? null : id })} drag={{ handlers, swallowsClick }} onCreate={() => (dose.sheets.length ? dose.pushSheet('drink') : dose.openSheet('drink'))} />
       <div className="add__time">
         <span className="add__time-label">{t('add.time')}</span>
         <div className="add__stepper">

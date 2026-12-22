@@ -1,6 +1,8 @@
 // Catalogue de SCIENCE §7, avec les ids courts des pictogrammes. Aucune marque.
 // americano est retiré de la v1 : il n'a pas de pictogramme.
 
+import type { CustomDrink } from './customDrinks';
+
 export type Category = 'coffee' | 'tea' | 'energy';
 export type Status = 'sourced' | 'rounded';
 
@@ -51,7 +53,26 @@ export function getBeverage(id: string): Beverage | undefined {
   return BEVERAGES.find((b) => b.id === id);
 }
 
-/** Un id inconnu (fichier importé) s'affiche comme « Boisson ». */
-export function drinkName(id: string, t: (key: string) => string): string {
-  return t(`drink.${getBeverage(id)?.id ?? 'perso'}`);
+/** Une boisson du catalogue ou une boisson perso. */
+export function findDrink(id: string, custom: readonly CustomDrink[]): Beverage | CustomDrink | undefined {
+  return getBeverage(id) ?? custom.find((d) => d.id === id);
+}
+
+/** Les boissons d'une catégorie ; « custom » : celles de la personne. */
+export function drinksOf(category: Category | 'custom', custom: readonly CustomDrink[]): readonly (Beverage | CustomDrink)[] {
+  return category === 'custom' ? custom : BEVERAGES.filter((b) => b.category === category);
+}
+
+type Translate = { (key: string): string; (key: string, options: { defaultValue: string }): string };
+
+/** Un id inconnu (fichier importé) ou une boisson perso sans nom s'affiche comme « Boisson ». */
+export function drinkName(id: string, custom: readonly CustomDrink[], t: (key: string) => string): string {
+  const known = getBeverage(id);
+  return (!known && custom.find((d) => d.id === id)?.name) || t(`drink.${known?.id ?? 'perso'}`);
+}
+
+/** Nom court du catalogue s'il existe. Un nom saisi ne passe jamais par t() : ICU lirait ses accolades. */
+export function drinkShortName(id: string, custom: readonly CustomDrink[], t: Translate): string {
+  const name = drinkName(id, custom, t);
+  return getBeverage(id) ? t(`drink.${id}Short`, { defaultValue: name }) : name;
 }

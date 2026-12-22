@@ -1,13 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { doseDayOf } from '@/engine/daily';
-import { loadState, saveIntakes, saveSettings } from '@/storage/repository';
-import { DEFAULT_SETTINGS, type Intake, type Settings } from '@/storage/types';
+import { loadState, saveDrinks, saveIntakes, saveSettings } from '@/storage/repository';
+import { DEFAULT_SETTINGS, type CustomDrink, type Intake, type Settings } from '@/storage/types';
 import { setLanguage } from '@/i18n';
 import { applyTheme } from '@/lib/theme';
 import type { SheetId } from '@/sheets/sheetStack';
+import { freeShortcut, restoreShortcuts } from '@/sheets/ui/logic';
 import { stepDay } from './dayModel';
 
-/** Paramètre de la feuille au sommet : id de prise (edit), emplacement de raccourci (fav)… */
+/** Paramètre de la feuille au sommet : id de prise (edit), emplacement de raccourci (fav), id de boisson (drink)… */
 export type SheetArg = string | number | null;
 
 type Ctx = {
@@ -22,6 +23,8 @@ type Ctx = {
   persistent: boolean;
   settings: Settings;
   intakes: Intake[];
+  /** Boissons créées par la personne. */
+  drinks: CustomDrink[];
   now: number;
   day: Date;
   sheets: SheetId[];
@@ -34,6 +37,11 @@ type Ctx = {
   updateIntake: (id: string, patch: Partial<Omit<Intake, 'id'>>) => void;
   removeIntakes: (ids: string[]) => Intake[];
   setIntakes: (intakes: Intake[]) => void;
+  /** Ajoute la boisson, ou remplace celle du même id. */
+  saveDrink: (drink: CustomDrink) => void;
+  addDrinks: (drinks: CustomDrink[]) => void;
+  /** Les raccourcis touchés sont remplacés. Rend de quoi annuler. */
+  removeDrinks: (ids: string[]) => () => void;
   updateSettings: (patch: Partial<Settings>) => void;
   openSheet: (id: SheetId, arg?: SheetArg) => void;
   pushSheet: (id: SheetId, arg?: SheetArg) => void;
@@ -72,11 +80,13 @@ export function DoseProvider({ children }: { children: ReactNode }) {
   const [persistent, setPersistent] = useState(true);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [intakes, setIntakesState] = useState<Intake[]>([]);
+  const [drinks, setDrinks] = useState<CustomDrink[]>([]);
   const [day, setDay] = useState(() => doseDayOf(Date.now()));
   const [sheets, setSheets] = useState<SheetId[]>([]);
   const [sheetArg, setSheetArg] = useState<SheetArg>(null);
   const sheetOrigin = useRef<HTMLElement | null>(null);
   const intakesRef = useRef(intakes);
+  const drinksRef = useRef(drinks);
   const settingsRef = useRef(settings);
 
   useEffect(() => {
@@ -85,9 +95,11 @@ export function DoseProvider({ children }: { children: ReactNode }) {
       if (!alive) return;
       settingsRef.current = s.settings;
       intakesRef.current = s.intakes;
+      drinksRef.current = s.drinks;
       setSettings(s.settings);
       setTourStep(s.settings.tourDone ? null : 0);
       setIntakesState(s.intakes);
+      setDrinks(s.drinks);
       setPersistent(s.persistent);
       applyTheme(s.settings.theme);
       void setLanguage(s.settings.lang);
@@ -117,6 +129,12 @@ export function DoseProvider({ children }: { children: ReactNode }) {
     void saveIntakes(next).then(keepFlag);
   }, [keepFlag]);
 
+  const commitDrinks = useCallback((next: CustomDrink[]) => {
+    drinksRef.current = next;
+    setDrinks(next);
+    void saveDrinks(next).then(keepFlag);
+  }, [keepFlag]);
+
   const commitSettings = useCallback((next: Settings) => {
     settingsRef.current = next;
     setSettings(next);
@@ -143,6 +161,7 @@ export function DoseProvider({ children }: { children: ReactNode }) {
       persistent,
       settings,
       intakes,
+      drinks,
       now,
       day,
       sheets,
@@ -164,6 +183,25 @@ export function DoseProvider({ children }: { children: ReactNode }) {
         return gone;
       },
       setIntakes: commitIntakes,
+      saveDrink: (drink) => {
+        const known = drinksRef.current.some((d) => d.id === drink.id);
+        commitDrinks(known ? drinksRef.current.map((d) => (d.id === drink.id ? drink : d)) : [...drinksRef.current, drink]);
+      },
+      addDrinks: (added) => commitDrinks([...drinksRef.current, ...added]),
+      removeDrinks: (ids) => {
+        const gone = drinksRef.current.flatMap((drink, index) => (ids.includes(drink.id) ? [{ drink, index }] : []));
+        const before = settingsRef.current.shortcuts;
+        const after = ids.reduce(freeShortcut, before);
+        // les raccourcis d'abord : au rechargement, un raccourci sans sa boisson remettrait les trois par défaut
+        if (after.some((id, i) => id !== before[i])) commitSettings({ ...settingsRef.current, shortcuts: after });
+        commitDrinks(drinksRef.current.filter((d) => !ids.includes(d.id)));
+        return () => {
+          const next = [...drinksRef.current];
+          for (const { drink, index } of gone) next.splice(index, 0, drink);
+          commitDrinks(next);
+          commitSettings({ ...settingsRef.current, shortcuts: restoreShortcuts(settingsRef.current.shortcuts, before, after) });
+        };
+      },
       updateSettings: (patch) => {
         const next = { ...settingsRef.current, ...patch };
         commitSettings(next);
@@ -183,7 +221,7 @@ export function DoseProvider({ children }: { children: ReactNode }) {
       backSheet: () => setSheets((s) => s.slice(0, -1)),
       closeSheets: () => setSheets([]),
     }),
-    [selectedIntakeId, tourStep, ready, persistent, settings, intakes, now, day, sheets, sheetArg, commitIntakes, commitSettings],
+    [selectedIntakeId, tourStep, ready, persistent, settings, intakes, drinks, now, day, sheets, sheetArg, commitIntakes, commitDrinks, commitSettings],
   );
 
   return <DoseContext.Provider value={value}>{children}</DoseContext.Provider>;

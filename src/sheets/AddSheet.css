@@ -1,45 +1,3 @@
-.add__cats {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  height: var(--target);
-  padding: 0 2px;
-}
-
-/* piste de 36 px dans des cibles de 44 px */
-.add__cats::before {
-  content: '';
-  position: absolute;
-  inset: 4px 0;
-  border-radius: var(--r-seg-track);
-  background: var(--s2);
-}
-
-.add__thumb {
-  position: absolute;
-  top: 6px;
-  bottom: 6px;
-  left: 2px;
-  width: calc((100% - 4px) / 3);
-  border-radius: var(--r-seg-thumb);
-  background: var(--seg-on);
-  transform: translateX(calc(var(--cat) * 100%));
-  transition: transform var(--dur-seg) var(--ease-sheet);
-}
-
-.add__cat {
-  position: relative;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.add__cat[aria-pressed='true'] { color: var(--fg); }
-
 .add__drinks {
   display: flex;
   gap: 8px;
@@ -182,12 +140,10 @@
 .add__cta[aria-disabled='true'] { background: var(--s2); color: var(--muted); cursor: default; }
 
 @media (prefers-reduced-motion: reduce) {
-  .add__thumb,
   .add__drink { transition: none; }
 }
 
 @media (max-width: 359px) {
-  .add__cat { font-size: 13px; }
   .add__impact { padding-inline: 10px; }
   .add__bed { font-size: 13px; }
   .add__bed strong { font-size: var(--fs-body); }
@@ -197,3 +153,8 @@
 .add__arrow { display: inline-flex; vertical-align: -1px; margin: 0 4px; color: var(--muted); }
 /* dans le coin de la tuile : la coche ne prend pas de place au nom */
 .add__check { position: absolute; top: 6px; left: 6px; display: flex; }
+.add__drink--create { gap: 2px; }
+.add__drink--create svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+/* aucune boisson créée : l'entrée prend toute la rangée */
+.add__drink--create:only-child { width: 100%; }
+.add-panel .add__drink--create:only-child { grid-column: 1 / -1; }

@@ -2,11 +2,12 @@ import { useState, type ChangeEvent } from 'react';
 import { Logo } from '@/brand/Logo';
 import { Pictogram } from '@/brand/Pictogram';
 import { drinkName } from '@/data/beverages';
-import { useTranslation } from '@/i18n';
+import { currentLang, useTranslation } from '@/i18n';
+import { formatNumber } from '@/i18n/format';
 import { shortVersion, usePendingUpdate } from '@/lib/updateState';
 import { useDose } from '@/state/store';
 import { downloadExport } from '@/storage/download';
-import { buildExport, mergeIntakes, parseImport } from '@/storage/transfer';
+import { buildExport, mergeDrinks, mergeIntakes, parseImport } from '@/storage/transfer';
 import { ChevronSmall, ExternalArrow } from '@/ui/icons';
 import { BedtimeStepper } from './ui/BedtimeStepper';
 import { Group, Heading, Note, Row } from './ui/Group';
@@ -19,7 +20,7 @@ export const KOFI_URL = 'https://ko-fi.com/andrealarboulletmarin';
 export function SettingsSheet() {
   const { t } = useTranslation();
   const dose = useDose();
-  const { settings, intakes, pushSheet, updateSettings } = dose;
+  const { settings, intakes, drinks, pushSheet, updateSettings } = dose;
   const pending = usePendingUpdate();
   const version = shortVersion(__APP_VERSION__);
   const [exported, setExported] = useState(false);
@@ -40,12 +41,17 @@ export function SettingsSheet() {
     const merged = mergeIntakes(intakes, result.intakes);
     dose.setIntakes(merged.intakes);
     const addedIds = merged.added.map((i) => i.id);
+    const newDrinks = mergeDrinks(drinks, result.drinks);
+    if (newDrinks.length) dose.addDrinks(newDrinks);
     toast({
-      text: t('toast.imported', { added: addedIds.length, skipped: merged.skipped }),
+      text: t('toast.imported', { added: addedIds.length, skipped: merged.skipped, drinks: newDrinks.length }),
       action: 'undo',
       ms: 8000,
-      // retire les prises de cet import seulement : ce qui a été fait depuis reste
-      undo: () => void dose.removeIntakes(addedIds),
+      // retire les prises et les boissons de cet import seulement : ce qui a été fait depuis reste
+      undo: () => {
+        dose.removeIntakes(addedIds);
+        if (newDrinks.length) dose.removeDrinks(newDrinks.map((d) => d.id));
+      },
     });
   };
 
@@ -119,16 +125,43 @@ export function SettingsSheet() {
             label={
               <>
                 <Pictogram id={id} size={18} />
-                {drinkName(id, t)}
+                {drinkName(id, drinks, t)}
               </>
             }
             meta={t('settings.edit')}
-            ariaLabel={t('settings.shortcutRow', { n: slot + 1, drink: drinkName(id, t) })}
+            ariaLabel={t('settings.shortcutRow', { n: slot + 1, drink: drinkName(id, drinks, t) })}
             onClick={() => pushSheet('fav', slot)}
           />
         ))}
       </Group>
       <Note>{t('settings.shortcutTip')}</Note>
+
+      <Heading>{t('settings.drinks')}</Heading>
+      <Group>
+        {drinks.map((d) => {
+          const params = { drink: drinkName(d.id, drinks, t), mg: formatNumber(d.mg, currentLang()) };
+          return (
+            <Row
+              key={d.id}
+              label={
+                <>
+                  <Pictogram id={d.id} size={18} />
+                  {params.drink}
+                </>
+              }
+              meta={
+                <>
+                  {t('drink.quantity', params)}
+                  <ChevronSmall />
+                </>
+              }
+              ariaLabel={t('settings.drinkRow', params)}
+              onClick={() => pushSheet('drink', d.id)}
+            />
+          );
+        })}
+        <Row label={t('drinkForm.create')} onClick={() => pushSheet('drink')} />
+      </Group>
 
       <Heading>{t('settings.display')}</Heading>
       <Group>
@@ -157,7 +190,7 @@ export function SettingsSheet() {
           label={t('settings.export')}
           meta={t('settings.exportMeta', { n: intakes.length })}
           onClick={() => {
-            downloadExport(buildExport(settings, intakes, new Date()));
+            downloadExport(buildExport(settings, intakes, drinks, new Date()));
             setExported(true);
           }}
         />

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildExport, exportFileName, mergeIntakes, parseImport } from './transfer';
-import type { Intake, Settings } from './types';
+import { buildExport, exportFileName, mergeDrinks, mergeIntakes, parseImport } from './transfer';
+import type { CustomDrink, Intake, Settings } from './types';
 
 const intake = (i: number): Intake => ({
   id: `id-${i}`,
@@ -22,13 +22,13 @@ const first = (over: object) => {
 describe('export', () => {
   it.each([0, 1, 1000])('round-trips %i intakes', (n) => {
     const intakes = Array.from({ length: n }, (_, i) => intake(i));
-    const out = buildExport(current, intakes, new Date('2026-12-08T10:00:00Z'));
+    const out = buildExport(current, intakes, [], new Date('2026-12-08T10:00:00Z'));
     expect(out.exportedAt).toBe('2026-12-08T10:00:00.000Z');
-    expect(parseImport(JSON.stringify(out))).toEqual({ ok: true, settings: current, intakes });
+    expect(parseImport(JSON.stringify(out))).toEqual({ ok: true, settings: current, intakes, drinks: [] });
   });
 
   it('marks the file tadose and still reads files exported as dose', () => {
-    expect(buildExport(current, [], new Date()).app).toBe('tadose');
+    expect(buildExport(current, [], [], new Date()).app).toBe('tadose');
     expect(parseImport(file({ app: 'tadose' })).ok).toBe(true);
     expect(parseImport(file({ app: 'dose' })).ok).toBe(true);
     expect(parseImport(file({ app: 'autre' })).ok).toBe(false);
@@ -47,7 +47,9 @@ describe('import', () => {
     ['null', 'null'],
     ['array', '[]'],
     ['wrong app', file({ app: 'other' })],
-    ['wrong format', file({ format: 2 })],
+    ['unknown format', file({ format: 3 })],
+    ['format 2 without drinks', file({ format: 2 })],
+    ['format 2 with a broken drink', file({ format: 2, drinks: [{ id: 'm1', name: 'x' }] })],
     ['format as string', file({ format: '1' })],
     ['missing intakes', file({ intakes: undefined })],
     ['intakes not an array', file({ intakes: {} })],
@@ -109,7 +111,7 @@ describe('merge', () => {
   });
 
   it('adds nothing when the device imports its own export', () => {
-    const own = read(JSON.parse(JSON.stringify(buildExport(current, base, new Date()))).intakes);
+    const own = read(JSON.parse(JSON.stringify(buildExport(current, base, [], new Date()))).intakes);
     expect(mergeIntakes(base, own)).toEqual({ intakes: base, added: [], skipped: 3 });
   });
 
@@ -150,5 +152,28 @@ describe('merge', () => {
     const r = mergeIntakes(mine, theirs);
     expect(performance.now() - start).toBeLessThan(500);
     expect([r.intakes.length, r.added.length, r.skipped]).toEqual([15_000, 5_000, 5_000]);
+  });
+});
+
+describe('custom drinks', () => {
+  const mine: CustomDrink = { id: 'm1', name: 'Mon café', mg: 80 };
+  const canned: CustomDrink = { id: 'm2', name: 'Canette', mg: 106, mgPer100: 32, volumeMl: 330 };
+
+  it('round-trips drinks, and a shortcut on one of them', () => {
+    const settings: Settings = { ...current, shortcuts: ['m1', 'mat', 'fil'] };
+    const out = buildExport(settings, [], [mine, canned], new Date());
+    expect(out.format).toBe(2);
+    expect(parseImport(JSON.stringify(out))).toEqual({ ok: true, settings, intakes: [], drinks: [mine, canned] });
+  });
+
+  it('reads a format 1 file, which holds no drinks', () => {
+    const r = parseImport(file());
+    expect(r.ok && [r.intakes.length, r.drinks]).toEqual([1, []]);
+  });
+
+  it('merges by id, the device wins', () => {
+    expect(mergeDrinks([mine], [{ ...mine, mg: 5 }, canned])).toEqual([canned]);
+    expect(mergeDrinks([], [mine])).toEqual([mine]);
+    expect(mergeDrinks([mine], [])).toEqual([]);
   });
 });

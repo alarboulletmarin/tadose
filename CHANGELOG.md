@@ -12,6 +12,14 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ## [Unreleased]
 
+### Nouveau
+
+- Tu peux créer ta boisson avec son nom et sa dose, en mg par portion ou d'après l'étiquette (mg pour 100 ml) : elle t'attend dans Ajouter, sous « Perso », et peut devenir un raccourci.
+
+### Interne
+
+- L'export passe au `format: 2`, avec les boissons perso ; les fichiers au format 1 s'importent toujours.
+
 ## [0.1.4] - 2026-12-15
 
 ### Nouveau

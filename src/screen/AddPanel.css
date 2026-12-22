@@ -16,11 +16,15 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   height: auto;
+  /* deux rangées (136 px) ; au-delà (boissons perso), la grille défile et la suivante dépasse pour le montrer */
+  max-height: 172px;
   margin: 0;
   padding: 0;
-  overflow: visible;
+  overflow: hidden auto;
 }
 .add-panel .add__drink { width: auto; min-width: 0; }
+/* la grille déborde : au doigt, un geste vertical la fait défiler, un geste vers la courbe (à gauche) reste à l'app */
+.add-panel .add__drinks:has(> :nth-child(9)) .add__drink { touch-action: pan-y; }
 .add-panel .add__name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .add-panel .add__impact { margin-top: auto; }
 .add-panel .dock { margin: 0; background: none; }

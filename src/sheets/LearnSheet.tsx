@@ -4,7 +4,7 @@ import { formatNumber } from '@/i18n/format';
 import { useDose } from '@/state/store';
 import { useAddDraft } from '@/state/addDraft';
 import { useLayout } from '@/ui/useLayout';
-import { getBeverage } from '@/data/beverages';
+import { drinkName, findDrink } from '@/data/beverages';
 import { ChevronSmall } from '@/ui/icons';
 import { Group, Heading, Note, Row } from './ui/Group';
 import { phaseOf } from './ui/logic';
@@ -29,7 +29,7 @@ export const LIMITS = ['sources.limit1', 'sources.limit2', 'sources.limit3', 'so
 
 export function LearnSheet() {
   const { t } = useTranslation();
-  const { settings, intakes, now, pushSheet, sheets } = useDose();
+  const { settings, intakes, drinks, now, pushSheet, sheets } = useDose();
   const desktop = useLayout() === 'desktop';
   const params = { halfLifeH: settings.halfLifeH };
   // sous 1 mg, trendAt répond déjà « rest »
@@ -37,7 +37,7 @@ export function LearnSheet() {
   // aperçu d'une boisson en cours d'ajout : elle commence par l'absorption
   // seulement si l'aperçu est à l'écran : Ajouter dans la pile, ou panneau permanent du desktop
   const draftId = useAddDraft().drinkId;
-  const preview = sheets.includes('add') || desktop ? getBeverage(draftId ?? '') : undefined;
+  const preview = sheets.includes('add') || desktop ? findDrink(draftId ?? '', drinks) : undefined;
   const shown = preview ? 'rising' : phase;
   const [title, text] = CURRENT[shown];
 
@@ -46,7 +46,7 @@ export function LearnSheet() {
       <LearnDiagram hours={settings.halfLifeH} />
       <Group>
         <div className="learn__now">
-          <span className="learn__kicker">{preview ? t('learn.preview', { drink: t(`drink.${preview.id}`), mg: formatNumber(preview.mg, currentLang()) }) : t('learn.now')}</span>
+          <span className="learn__kicker">{preview ? t('learn.preview', { drink: drinkName(preview.id, drinks, t), mg: formatNumber(preview.mg, currentLang()) }) : t('learn.now')}</span>
           <strong>{t(title)}</strong>
           <span>{t(text, { h: settings.halfLifeH })}</span>
         </div>

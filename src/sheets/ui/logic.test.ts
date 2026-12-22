@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { amountAt } from '../../engine/model';
-import { efsaNoticeKeys, equivalent, latestFor, phaseOf, shiftBedtime, swapShortcut } from './logic';
+import { efsaNoticeKeys, equivalent, freeShortcut, latestFor, phaseOf, restoreShortcuts, shiftBedtime, swapShortcut } from './logic';
 
 const at = (h: number, m = 0) => new Date(2026, 11, 4, h, m).getTime();
 const params = { halfLifeH: 5 } as const;
@@ -49,6 +49,24 @@ describe('phaseOf', () => {
     expect(phaseOf('stable', [{ mg: 60, takenAt: at(9) }], at(9, 50))).toBe('peak');
     expect(phaseOf('stable', [{ mg: 60, takenAt: at(9) }], at(20))).toBe('falling');
     expect(phaseOf('rest', [], at(9))).toBe('rest');
+  });
+});
+
+describe('freeShortcut', () => {
+  it('gives the slot to the first default drink not already placed', () => {
+    expect(freeShortcut(['m1', 'dbl', 'noi'], 'm1')).toEqual(['esp', 'dbl', 'noi']);
+    expect(freeShortcut(['esp', 'm1', 'dbl'], 'm1')).toEqual(['esp', 'noi', 'dbl']);
+    expect(freeShortcut(['col', 'mat', 'm1'], 'm1')).toEqual(['col', 'mat', 'esp']);
+    expect(freeShortcut(['esp', 'dbl', 'noi'], 'm1')).toEqual(['esp', 'dbl', 'noi']);
+  });
+
+  it('empties three custom slots one after the other without a double', () => {
+    expect(['m1', 'm2', 'm3'].reduce(freeShortcut, ['m1', 'm2', 'm3'])).toEqual(['esp', 'dbl', 'noi']);
+  });
+
+  it('undoes only the slots left untouched since', () => {
+    expect(restoreShortcuts(['esp', 'dbl', 'noi'], ['m1', 'dbl', 'noi'], ['esp', 'dbl', 'noi'])).toEqual(['m1', 'dbl', 'noi']);
+    expect(restoreShortcuts(['col', 'dbl', 'noi'], ['m1', 'dbl', 'noi'], ['esp', 'dbl', 'noi'])).toEqual(['col', 'dbl', 'noi']);
   });
 });
 
