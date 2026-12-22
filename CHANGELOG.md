@@ -20,6 +20,10 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 - Dans le suivi, tes moyennes commencent au jour de ta première prise, au lieu de compter les jours où tu n'utilisais pas encore tadose.
 
+### Interne
+
+- Titre et description de la page plus parlants pour les moteurs de recherche.
+
 ## [0.1.4] - 2026-12-15
 
 ### Nouveau
