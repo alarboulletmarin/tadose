@@ -12,6 +12,8 @@ Le reste (dépendances, refactor, CI) va dans **Interne**, qui ne s'affiche pas 
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-22
+
 ### Nouveau
 
 - Ta journée est vide ? Touche « Voir un exemple » pour essayer la courbe : retire l'espresso de 22h et regarde ce qui reste au coucher, sans rien enregistrer.
