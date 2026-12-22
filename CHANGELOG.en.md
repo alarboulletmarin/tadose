@@ -8,6 +8,10 @@ English notes shown in the app (News sheet) when the language is English. They m
 
 - tadose asks your browser to keep your intakes, so it does not clear them on its own.
 
+### Fixed
+
+- In your overview, averages start on the day of your first intake, instead of counting the days before you used tadose.
+
 ## [0.1.4] - 2026-12-15
 
 ### Added
